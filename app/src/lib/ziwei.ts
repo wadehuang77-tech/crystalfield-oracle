@@ -43,7 +43,9 @@ function normalizedStars(stars: unknown): string[] { return Array.isArray(stars)
 
 export function calculateZiwei(input: ZiweiInput): ZiweiChart {
   if (!input.time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time)) throw new Error('出生時辰未知，請補充出生時間後再排盤。');
-  const solarDate = input.calendar === 'solar' ? input.date : lunarToSolar(Number(input.date.slice(0, 4)), input.lunarMonth ?? 1, input.lunarDay ?? 1, input.leapMonth);
+  const lunarYear = Number(input.date.slice(0, 4));
+  const normalizedLunarYear = lunarYear > 0 && lunarYear < 1911 ? lunarYear + 1911 : lunarYear;
+  const solarDate = input.calendar === 'solar' ? input.date : lunarToSolar(normalizedLunarYear, input.lunarMonth ?? 1, input.lunarDay ?? 1, input.leapMonth);
   const lunar = solarToLunar(solarDate); const cyc = sexagenary(lunar.year);
   const monthBranch = (2 + lunar.month - 1) % 12; const hour = EARTHLY_BRANCHES.indexOf(hourBranch(input.time));
   const lifePalace = (monthBranch - hour + 12) % 12; const bodyPalace = (monthBranch + hour) % 12;
