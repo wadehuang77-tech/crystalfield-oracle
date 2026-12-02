@@ -50,7 +50,7 @@ export function calculateZiwei(input: ZiweiInput): ZiweiChart {
   const stemIndex = STEMS.indexOf(cyc.stem);
   const remainder = ((lunar.day % bureau) + bureau) % bureau; const quotient = Math.max(1, Math.ceil(lunar.day / bureau)); const ziwei = (2 + quotient - 1 + (remainder % 2 === 0 ? remainder : -remainder) + 24) % 12;
   const stars = mainStars(ziwei);
-  const palaces = PALACES.map((name, i) => ({ index: i, name, branch: EARTHLY_BRANCHES[(lifePalace - i + 12) % 12], stars: stars[(lifePalace - i + 12) % 12], transforms: [] as Palace['transforms'] }));
+  const palaces = PALACES.map((name, i) => ({ index: i, name, branch: EARTHLY_BRANCHES[(lifePalace - i + 12) % 12], stars: stars[(lifePalace - i + 12) % 12] ?? [], transforms: [] as Palace['transforms'] }));
   const transforms = FOUR_TRANSFORM[cyc.stem]; transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(lunar.day + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '本命' }); });
   const direction: '順行' | '逆行' = (stemIndex % 2 === 0) === (input.gender === 'male') ? '順行' : '逆行';
   const start = bureau; const limits = Array.from({ length: 12 }, (_, i) => ({ start: start + i * 10, end: start + i * 10 + 9, palace: (direction === '順行' ? i : -i + 12) % 12, direction, label: `${start + i * 10}–${start + i * 10 + 9} 歲` }));
@@ -60,7 +60,7 @@ export function calculateZiwei(input: ZiweiInput): ZiweiChart {
 export function currentAge(birth: string, year: number) { return year - Number(birth.slice(0, 4)) + 1; }
 export function annualChart(chart: ZiweiChart, year: number) {
   const cyc = sexagenary(year); const flowPalace = chart.palaces.findIndex(p => p.branch === cyc.branch); const transforms = FOUR_TRANSFORM[cyc.stem];
-  const palaces = chart.palaces.map(p => ({ ...p, transforms: p.transforms.filter(t => t.source !== '流年') }));
+  const palaces = chart.palaces.map(p => ({ ...p, stars: p.stars ?? [], transforms: p.transforms.filter(t => t.source !== '流年') }));
   transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(flowPalace + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '流年' }); });
   return { year, stem: cyc.stem, branch: cyc.branch, flowPalace, palaces, limit: chart.limits.find(limit => { const age = currentAge(chart.solarDate, year); return age >= limit.start && age <= limit.end; }) ?? null };
 }
