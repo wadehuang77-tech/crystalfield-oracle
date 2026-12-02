@@ -39,6 +39,7 @@ function sexagenary(year: number) { return { stem: STEMS[((year - 4) % 10 + 10) 
 function hourBranch(time: string) { const hour = Number(time.split(':')[0]); return EARTHLY_BRANCHES[Math.floor(((hour + 1) % 24) / 2)]; }
 function palaceStem(yearStem: string, branch: number) { const start = { 甲: 0, 己: 0, 乙: 4, 庚: 4, 丙: 6, 辛: 6, 丁: 8, 壬: 8, 戊: 2, 癸: 2 }[yearStem] ?? 0; return STEMS[(start + branch - 2 + 12) % 10]; }
 function mainStars(ziwei: number) { const result: string[][] = Array.from({ length: 12 }, () => []); const ziweiGroup = ['紫微', '天機', '太陽', '武曲', '天同', '廉貞']; const offsets = [0, -1, -3, -4, -5, -8]; offsets.forEach((offset, i) => result[(ziwei + offset + 24) % 12].push(ziweiGroup[i])); const tianfu = (4 - ziwei + 12) % 12; const tianfuOffsets = [0, 1, 2, 3, 4, 5, 6, 10]; ['天府', '太陰', '貪狼', '巨門', '天相', '天梁', '七殺', '破軍'].forEach((star, i) => result[(tianfu + tianfuOffsets[i]) % 12].push(star)); return result; }
+function normalizedStars(stars: unknown): string[] { return Array.isArray(stars) ? stars.filter((star): star is string => typeof star === 'string') : []; }
 
 export function calculateZiwei(input: ZiweiInput): ZiweiChart {
   if (!input.time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time)) throw new Error('出生時辰未知，請補充出生時間後再排盤。');
@@ -50,7 +51,7 @@ export function calculateZiwei(input: ZiweiInput): ZiweiChart {
   const stemIndex = STEMS.indexOf(cyc.stem);
   const remainder = ((lunar.day % bureau) + bureau) % bureau; const quotient = Math.max(1, Math.ceil(lunar.day / bureau)); const ziwei = (2 + quotient - 1 + (remainder % 2 === 0 ? remainder : -remainder) + 24) % 12;
   const stars = mainStars(ziwei);
-  const palaces = PALACES.map((name, i) => ({ index: i, name, branch: EARTHLY_BRANCHES[(lifePalace - i + 12) % 12], stars: stars[(lifePalace - i + 12) % 12] ?? [], transforms: [] as Palace['transforms'] }));
+  const palaces = PALACES.map((name, i) => ({ index: i, name, branch: EARTHLY_BRANCHES[(lifePalace - i + 12) % 12], stars: normalizedStars(stars[(lifePalace - i + 12) % 12]), transforms: [] as Palace['transforms'] }));
   const transforms = FOUR_TRANSFORM[cyc.stem]; transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(lunar.day + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '本命' }); });
   const direction: '順行' | '逆行' = (stemIndex % 2 === 0) === (input.gender === 'male') ? '順行' : '逆行';
   const start = bureau; const limits = Array.from({ length: 12 }, (_, i) => ({ start: start + i * 10, end: start + i * 10 + 9, palace: (direction === '順行' ? i : -i + 12) % 12, direction, label: `${start + i * 10}–${start + i * 10 + 9} 歲` }));
@@ -60,12 +61,12 @@ export function calculateZiwei(input: ZiweiInput): ZiweiChart {
 export function currentAge(birth: string, year: number) { return year - Number(birth.slice(0, 4)) + 1; }
 export function annualChart(chart: ZiweiChart, year: number) {
   const cyc = sexagenary(year); const flowPalace = chart.palaces.findIndex(p => p.branch === cyc.branch); const transforms = FOUR_TRANSFORM[cyc.stem];
-  const palaces = chart.palaces.map(p => ({ ...p, stars: p.stars ?? [], transforms: p.transforms.filter(t => t.source !== '流年') }));
+  const palaces = chart.palaces.map(p => ({ ...p, stars: normalizedStars(p.stars), transforms: p.transforms.filter(t => t.source !== '流年') }));
   transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(flowPalace + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '流年' }); });
   return { year, stem: cyc.stem, branch: cyc.branch, flowPalace, palaces, limit: chart.limits.find(limit => { const age = currentAge(chart.solarDate, year); return age >= limit.start && age <= limit.end; }) ?? null };
 }
 export function interpretation(_chart: ZiweiChart, palace: Palace, layer: '本命' | '大限' | '流年', topic: string) {
-  const star = palace.stars.join('、'); const transforms = palace.transforms.filter(t => t.source === layer).map(t => `${t.star}${t.kind}`).join('、') || '目前沒有此層四化落入本宮';
+  const star = normalizedStars(palace.stars).join('、'); const transforms = palace.transforms.filter(t => t.source === layer).map(t => `${t.star}${t.kind}`).join('、') || '目前沒有此層四化落入本宮';
   return { focus: `${palace.name}是你在「${topic}」上可以慢慢觀察的生活面向，${star}帶來的感受可能時而明顯、時而安靜。`, triad: `本宮與對宮、兩個三合宮一起看，比單看一顆星更完整；目前本宮星曜為 ${star}。`, reminder: `${layer}四化：${transforms}。化忌代表可能較費力、值得多留意，不是固定結果。`, action: `這一週為${palace.name}寫下一個小觀察，選一個能讓你更有選擇感的行動。` };
 }
 
