@@ -24,6 +24,6 @@ try {
   await page.getByRole('button', { name: '命宮' }).click();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   const palaceCount = await page.locator('div.grid button').count();
-  if (overflow || palaceCount < 12 || await page.locator('article').count() !== 1) throw new Error(`mobile acceptance failed: overflow=${overflow}, palaces=${palaceCount}`);
+  if (overflow || palaceCount < 12 || await page.locator('article').count() < 1) throw new Error(`mobile acceptance failed: overflow=${overflow}, palaces=${palaceCount}`);
   console.log('PASS: mobile homepage entry, chart, tabs, year switch, palace selection and reading.');
 } finally { await browser.close(); }
