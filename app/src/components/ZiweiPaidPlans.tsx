@@ -7,7 +7,7 @@ type Product=typeof plans[number][0];
 const decadeOptions=['5–14 歲','15–24 歲','25–34 歲'];
 export default function ZiweiPaidPlans(){
  const [snapshots,setSnapshots]=useState<Array<{id:string;created_at:string}>>([]);const [snapshot,setSnapshot]=useState('');const [product,setProduct]=useState<Product>('ziwei_natal');const [period,setPeriod]=useState('');const [decade,setDecade]=useState('');const [year,setYear]=useState('');const [open,setOpen]=useState(false);const [preview,setPreview]=useState<any>(null);const [loading,setLoading]=useState(false);
- useEffect(()=>{ziweiApi.snapshots().then(r=>setSnapshots(r.snapshots)).catch(()=>{});},[]);
+ useEffect(()=>{ziweiApi.snapshots().then(r=>{setSnapshots(r.snapshots);if(!snapshot&&r.snapshots[0])setSnapshot(r.snapshots[0].id);}).catch(()=>{});},[]);
  const selected=product==='ziwei_full'?`${decade}|${year}`:product==='ziwei_natal'?'natal':period;
  const choose=(p:Product)=>{setProduct(p);setPreview(null);if(p==='ziwei_natal'){setPeriod('natal');setOpen(true);}else setOpen(true);};
  const close=()=>setOpen(false);
