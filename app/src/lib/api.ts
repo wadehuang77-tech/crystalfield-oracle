@@ -1136,4 +1136,5 @@ export const ziweiApi = {
   report: (id: string) => req<{ report: ZiweiReportSummary & { report: unknown } }>(`/api/ziwei/reports/${encodeURIComponent(id)}`),
   retry: (id: string) => req<{ id: string; status: string }>(`/api/ziwei/reports/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
   createReport: (body: { entitlement_id: string; report_type: string; period_key: string }) => req<{ id: string; status: string }>('/api/ziwei/reports', { method: 'POST', body }),
+  checkoutPreview: (body: { product_code: string; snapshot_id: string; period_key: string }) => req<{ product: { code: string; name: string; amount: number; currency: string }; snapshot_id: string; period_key: string | null; authorization_scope: string; can_checkout: boolean; reason: string | null }>('/api/ziwei/checkout-preview', { method: 'POST', body }),
 };

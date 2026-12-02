@@ -1,4 +1,5 @@
 import { badRequest, forbidden, json, readBody, readSession, unauthorized, type Env } from './utils';
+import { isZiweiAdmin } from './ziweiPaid';
 
 type ReportRow = { id: string; user_id: string; snapshot_id: string; entitlement_id: string; report_type: string; period_key: string; status: string; report_json: string | null; error_code: string | null; updated_at: string };
 
@@ -52,7 +53,17 @@ export async function createZiweiReport(req: Request, env: Env): Promise<Respons
   const body = await readBody<{ entitlement_id?: string; report_type?: string; period_key?: string }>(req);
   const type = body.report_type ?? ''; const period = body.period_key ?? ''; const ent = body.entitlement_id ?? '';
   if (!['natal_career', 'natal_relationship', 'decade', 'annual'].includes(type) || !ent || !period) return badRequest(req, env, '報告參數無效');
-  const grant = await access(env, user.id, ent, type, period); if (!grant) return forbidden(req, env, '尚未取得此報告授權');
+  let grant = await access(env, user.id, ent, type, period);
+  if (!grant && await isZiweiAdmin(req, env, user)) {
+    const snapshot = await env.DB.prepare('SELECT id FROM ziwei_chart_snapshots WHERE id=? AND user_id=?').bind(ent, user.id).first<{ id: string }>();
+    if (!snapshot) return forbidden(req, env, '管理者仍需提供自己的命盤快照');
+    const orderId = `ziwei-admin-${crypto.randomUUID()}`;
+    await env.DB.prepare("INSERT OR IGNORE INTO orders(id,merchant_trade_no,user_id,email,item_type,item_id,item_name,amount,status) VALUES (?,?,?,?,?,?,?,?, 'complimentary')").bind(orderId, orderId.slice(0, 20), user.id, user.email, 'ziwei_admin', type, '紫微管理者免費報告', 0).run();
+    const entitlementId = crypto.randomUUID();
+    await env.DB.prepare('INSERT OR IGNORE INTO ziwei_entitlements(id,user_id,snapshot_id,order_id,scope,period_key) VALUES (?,?,?,?,?,?)').bind(entitlementId, user.id, snapshot.id, orderId, type, period).run();
+    grant = { id: entitlementId, snapshot_id: snapshot.id };
+  }
+  if (!grant) return forbidden(req, env, '尚未取得此報告授權');
   const id = crypto.randomUUID();
   await env.DB.prepare('INSERT OR IGNORE INTO ziwei_reports(id,user_id,snapshot_id,entitlement_id,report_type,period_key) VALUES (?,?,?,?,?,?)').bind(id, user.id, grant.snapshot_id, ent, type, period).run();
   const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND report_type=? AND period_key=?').bind(user.id, type, period).first<ReportRow>();

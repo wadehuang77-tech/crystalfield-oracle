@@ -22,7 +22,7 @@ import {
   validateTarotRecurringParameters,
 } from './subscriptions';
 import { isTarotSubscriptionPlan } from './tarotCatalog';
-import { grantZiweiOrder, ziweiSnapshot } from './ziweiPaid';
+import { grantZiweiOrder, ziweiCheckoutPreview, ziweiSnapshot } from './ziweiPaid';
 import { createZiweiReport, ziweiReports } from './ziweiReports';
 import {
   requestPasswordReset,
@@ -422,6 +422,7 @@ export default {
         return await json(req, env, { catalog: SPREAD_CATALOG });
       }
       if (path === '/api/ziwei/snapshots' && (req.method === 'GET' || req.method === 'POST')) return await ziweiSnapshot(req, env);
+      if (path === '/api/ziwei/checkout-preview' && req.method === 'POST') return await ziweiCheckoutPreview(req, env);
       if (path === '/api/ziwei/reports' && req.method === 'POST') return await createZiweiReport(req, env);
       if (path.startsWith('/api/ziwei/reports')) return await ziweiReports(req, env, path);
       if (path.startsWith('/api/orders/') && req.method === 'GET') {
