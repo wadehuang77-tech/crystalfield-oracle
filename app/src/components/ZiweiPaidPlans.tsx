@@ -67,7 +67,8 @@ export default function ZiweiPaidPlans() {
       if (r.ecpay) submitToEcpay(r.ecpay, () => setLoading(false));
       else {
         setLoading(false);
-        alert(r.admin_unlocked ? "管理員已免費解鎖" : "未取得綠界付款表單");
+        if (r.admin_unlocked) window.location.assign("/membership?tab=ziwei");
+        else alert("未取得綠界付款表單");
       }
     } catch (e) {
       setLoading(false);
@@ -85,7 +86,8 @@ export default function ZiweiPaidPlans() {
       if (r.ecpay) submitToEcpay(r.ecpay, () => setLoading(false));
       else {
         setLoading(false);
-        alert(r.admin_unlocked ? "管理員已免費解鎖" : "未取得綠界付款表單");
+        if (r.admin_unlocked) window.location.assign("/membership?tab=ziwei");
+        else alert("未取得綠界付款表單");
       }
     } catch (e) {
       setLoading(false);
