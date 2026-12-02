@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculateZiwei, annualChart, EARTHLY_BRANCHES } from './ziwei';
-import { NATAL_CASES, ZIWEI_RULES_VERSION } from './ziwei-spec';
+import { calculateZiwei, annualChart, EARTHLY_BRANCHES, flowMonths } from './ziwei';
+import { FLOW_MONTH_RULES_VERSION, NATAL_CASES, ZIWEI_RULES_VERSION } from './ziwei-spec';
 
 test('versioned natal acceptance cases are defined', () => {
   assert.equal(ZIWEI_RULES_VERSION, 'north-school-v1');
@@ -26,4 +26,24 @@ test('independent annual flow grid and boundary', () => {
   assert.deepEqual(expected(2004), { branch: '申', palace: 10, limit: '5–14 歲' });
   assert.deepEqual(expected(2010), { branch: '寅', palace: 4, limit: '5–14 歲' });
   assert.equal(annualChart(chart, 2004).branch, expected(2004).branch);
+});
+
+test('flow month contract covers a non-overlapping Gregorian year', () => {
+  const chart = calculateZiwei({ calendar: 'solar', date: '2000-01-01', time: '12:00', timezone: 'Asia/Taipei', gender: 'male' });
+  const months = flowMonths(chart, 2024);
+  assert.equal(months.length, 12);
+  assert.equal(months[0].start, '2024-01-01'); assert.equal(months.at(-1)?.end, '2024-12-31');
+  for (let i = 1; i < months.length; i++) assert.equal(months[i - 1].end < months[i].start, true);
+  assert.equal(months[1].branch, '卯'); assert.equal(months[1].stem, '丁');
+});
+
+test('flow month boundary cases remain twelve chapters', () => {
+  assert.equal(FLOW_MONTH_RULES_VERSION, 'gregorian-month-v1');
+  const chart = calculateZiwei({ calendar: 'solar', date: '2000-01-01', time: '12:00', timezone: 'Asia/Taipei', gender: 'male' });
+  for (const year of [2023, 2024, 2025]) {
+    const months = flowMonths(chart, year);
+    assert.equal(months[0].start, `${year}-01-01`);
+    assert.equal(months.at(-1)?.end, `${year}-12-31`);
+    assert.equal(new Set(months.map(m => m.month)).size, 12);
+  }
 });

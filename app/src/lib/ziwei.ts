@@ -65,6 +65,20 @@ export function annualChart(chart: ZiweiChart, year: number) {
   transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(flowPalace + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '流年' }); });
   return { year, stem: cyc.stem, branch: cyc.branch, flowPalace, palaces, limit: chart.limits.find(limit => { const age = currentAge(chart.solarDate, year); return age >= limit.start && age <= limit.end; }) ?? null };
 }
+const MONTH_STEM_START: Record<string, number> = { 甲: 2, 己: 2, 乙: 4, 庚: 4, 丙: 6, 辛: 6, 丁: 8, 壬: 8, 戊: 0, 癸: 0 };
+export type ZiweiFlowMonth = { month: number; start: string; end: string; stem: string; branch: string; palace: number; palaceName: string; stars: string[]; leap: boolean };
+/** Version 1 uses the site's Gregorian year boundary and twelve solar calendar month chapters.
+ * This is intentionally explicit until a lunar-month reference table is approved. */
+export function flowMonths(chart: ZiweiChart, year: number): ZiweiFlowMonth[] {
+  const yearCyc = sexagenary(year); const stemStart = MONTH_STEM_START[yearCyc.stem] ?? 0;
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1; const startDate = new Date(Date.UTC(year, index, 1));
+    const endDate = new Date(Date.UTC(year, index + 1, 0)); const branchIndex = (2 + index) % 12;
+    const palace = chart.palaces.findIndex(p => EARTHLY_BRANCHES.indexOf(p.branch as typeof EARTHLY_BRANCHES[number]) === branchIndex);
+    const monthStem = STEMS[(stemStart + index) % 10]; const base = chart.palaces[palace];
+    return { month, start: startDate.toISOString().slice(0, 10), end: endDate.toISOString().slice(0, 10), stem: monthStem, branch: EARTHLY_BRANCHES[branchIndex], palace, palaceName: base?.name ?? '命宮', stars: normalizedStars(base?.stars), leap: false };
+  });
+}
 export function interpretation(_chart: ZiweiChart, palace: Palace, layer: '本命' | '大限' | '流年', topic: string) {
   const star = normalizedStars(palace.stars).join('、'); const transforms = palace.transforms.filter(t => t.source === layer).map(t => `${t.star}${t.kind}`).join('、') || '目前沒有此層四化落入本宮';
   return { focus: `${palace.name}是你在「${topic}」上可以慢慢觀察的生活面向，${star}帶來的感受可能時而明顯、時而安靜。`, triad: `本宮與對宮、兩個三合宮一起看，比單看一顆星更完整；目前本宮星曜為 ${star}。`, reminder: `${layer}四化：${transforms}。化忌代表可能較費力、值得多留意，不是固定結果。`, action: `這一週為${palace.name}寫下一個小觀察，選一個能讓你更有選擇感的行動。` };
