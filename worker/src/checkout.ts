@@ -17,6 +17,7 @@ import {
 } from './subscriptions';
 import { isTarotSubscriptionPlan } from './tarotCatalog';
 import { validateVedicCheckoutContext } from './vedicAstrology';
+import { grantZiweiOrder } from './ziweiPaid';
 import {
   badRequest,
   Env,
@@ -264,6 +265,8 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
         ), updated_at = ?
         WHERE id = ?
       `).bind(item.id, now, user.id).run().catch(() => {});
+    } else if (isZiweiCheckout) {
+      await grantZiweiOrder(env, { id: orderId, user_id: user.id, item_id: item.id, picks_payload: picksPayload }).catch(() => {});
     }
 
     return json(req, env, {
