@@ -2,13 +2,14 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import SeoMetadata from '../components/SeoMetadata';
 import { annualChart, calculateZiwei, currentAge, interpretation, type ZiweiChart } from '../lib/ziwei';
+import { ziweiApi } from '../lib/api';
 
 const TOPICS = ['工作', '財運', '感情', '家運', '個人強項'] as const;
 const FALLBACK: import('../lib/ziwei').ZiweiInput = { calendar: 'solar', date: '', lunarMonth: 1, lunarDay: 1, leapMonth: false, time: '', timezone: 'Asia/Taipei', gender: 'male' };
 
 export default function ZiweiDoushuPage() {
   const [form, setForm] = useState(FALLBACK); const [chart, setChart] = useState<ZiweiChart | null>(null); const [layer, setLayer] = useState<'本命' | '大限' | '流年'>('本命'); const [topic, setTopic] = useState('工作'); const [selected, setSelected] = useState(0); const [year, setYear] = useState(new Date().getFullYear()); const [limitIndex, setLimitIndex] = useState(0); const [error, setError] = useState('');
-  const submit = (event: FormEvent) => { event.preventDefault(); setError(''); try { setChart(calculateZiwei(form)); setSelected(0); } catch (e) { setError((e as Error).message); } };
+  const submit = (event: FormEvent) => { event.preventDefault(); setError(''); try { const next = calculateZiwei(form); setChart(next); setSelected(0); void ziweiApi.saveSnapshot({ input: form, chart: next, rules_version: 'ziwei-v1' }).catch(() => {}); } catch (e) { setError((e as Error).message); } };
   const annual = chart ? annualChart(chart, year) : null;
   const displayedPalaces = layer === '流年' && annual ? annual.palaces : chart?.palaces;
   const selectedPalace = displayedPalaces?.[selected];

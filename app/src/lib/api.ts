@@ -1133,6 +1133,7 @@ export interface MetricsResponse {
 export type ZiweiReportSummary = { id: string; report_type: string; period_key: string; status: string; error_code?: string | null; updated_at: string };
 export const ziweiApi = {
   snapshots: () => req<{ snapshots: Array<{ id: string; rules_version: string; created_at: string }> }>('/api/ziwei/snapshots'),
+  saveSnapshot: (body: { input: unknown; chart: unknown; rules_version: string }) => req<{ id: string }>('/api/ziwei/snapshots', { method: 'POST', body }),
   reports: () => req<{ reports: ZiweiReportSummary[] }>('/api/ziwei/reports'),
   report: (id: string) => req<{ report: ZiweiReportSummary & { report: unknown } }>(`/api/ziwei/reports/${encodeURIComponent(id)}`),
   retry: (id: string) => req<{ id: string; status: string }>(`/api/ziwei/reports/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
