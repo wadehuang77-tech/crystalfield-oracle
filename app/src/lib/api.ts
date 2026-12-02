@@ -434,7 +434,7 @@ export interface Order {
 }
 
 export const checkoutApi = {
-  createOrder: async (spread_id: string, picks?: OrderPick[], guest?: GuestOrderAccess) => {
+  createOrder: async (spread_id: string, picks?: OrderPick[], guest?: GuestOrderAccess, ziwei?: { ziwei_snapshot_id: string; ziwei_period_key: string }) => {
     trackUnlockClick(spread_id);
     const result = await req<{ order_id: string; merchant_trade_no: string; item_name: string; amount: number; ecpay: EcpayForm | null; admin_unlocked?: boolean; order_token?: string | null }>(
       '/api/checkout/create-order',
@@ -444,6 +444,7 @@ export const checkoutApi = {
           spread_id,
           picks,
           ...guest,
+          ...ziwei,
           locale: getCheckoutLocaleFromPath(window.location.pathname),
           return_to: `${window.location.pathname}${window.location.search}${window.location.hash}`,
         },
