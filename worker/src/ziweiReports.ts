@@ -28,6 +28,21 @@ async function generate(env: Env, row: ReportRow) {
   await env.DB.prepare("UPDATE ziwei_reports SET status='completed',report_json=?,error_code=NULL,lease_until=NULL,updated_at=datetime('now') WHERE id=? AND status='processing'").bind(JSON.stringify(report), row.id).run();
 }
 
+export async function generateReportsForOrder(env: Env, order: { id: string; user_id: string | null; item_id: string }): Promise<void> {
+  if (!order.user_id || !order.item_id.startsWith('ziwei_')) return;
+  const rows = await env.DB.prepare('SELECT id,snapshot_id,scope,period_key FROM ziwei_entitlements WHERE order_id=? AND user_id=? AND status=\'active\'').bind(order.id, order.user_id).all<{ id: string; snapshot_id: string; scope: string; period_key: string }>();
+  for (const grant of rows.results) {
+    const existing = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND report_type=? AND period_key=?').bind(order.user_id, grant.scope, grant.period_key).first<ReportRow>();
+    if (existing?.status === 'completed') continue;
+    const id = existing?.id ?? crypto.randomUUID();
+    await env.DB.prepare('INSERT OR IGNORE INTO ziwei_reports(id,user_id,snapshot_id,entitlement_id,report_type,period_key) VALUES (?,?,?,?,?,?)').bind(id, order.user_id, grant.snapshot_id, grant.id, grant.scope, grant.period_key).run();
+    const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE id=? AND user_id=?').bind(id, order.user_id).first<ReportRow>();
+    if (!row) continue;
+    const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',lease_until=datetime('now','+2 minutes'),updated_at=datetime('now') WHERE id=? AND status IN ('pending','failed') RETURNING id").bind(row.id).first();
+    if (claim) { try { await generate(env, { ...row, status: 'processing' }); } catch { await env.DB.prepare("UPDATE ziwei_reports SET status='failed',error_code='GENERATION_FAILED',lease_until=NULL,updated_at=datetime('now') WHERE id=?").bind(row.id).run(); } }
+  }
+}
+
 export async function ziweiReports(req: Request, env: Env, path: string): Promise<Response> {
   const user = await readSession(req, env, true);
   if (!user) return unauthorized(req, env, '請先登入');

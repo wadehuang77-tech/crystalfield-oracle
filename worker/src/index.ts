@@ -23,7 +23,7 @@ import {
 } from './subscriptions';
 import { isTarotSubscriptionPlan } from './tarotCatalog';
 import { grantZiweiOrder, ziweiCheckoutPreview, ziweiSnapshot } from './ziweiPaid';
-import { createZiweiReport, ziweiReports } from './ziweiReports';
+import { createZiweiReport, generateReportsForOrder, ziweiReports } from './ziweiReports';
 import {
   requestPasswordReset,
   resetPassword,
@@ -1400,6 +1400,7 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
 
     if (order.status === 'paid') {
       await grantZiweiOrder(env, order).catch(() => {});
+      await generateReportsForOrder(env, order).catch(() => {});
       if (isTarotSubscriptionPlan(order.item_id)) {
         try {
           await markMembershipFirstPaymentPaid(env, order, params);
@@ -1479,6 +1480,7 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
         await env.DB.prepare("INSERT OR IGNORE INTO meditation_entitlements (id,user_id,product_code,status,order_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(), order.user_id, 'meditation_bundle', 'active', order.id).run().catch(() => {});
       } else if (order.item_id.startsWith('ziwei_')) {
         await grantZiweiOrder(env, order).catch(() => {});
+        await generateReportsForOrder(env, order).catch(() => {});
       }
     }
   } else {
