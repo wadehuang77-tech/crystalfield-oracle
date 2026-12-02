@@ -67,7 +67,7 @@ export default function ZiweiPaidPlans() {
       if (r.ecpay) submitToEcpay(r.ecpay, () => setLoading(false));
       else {
         setLoading(false);
-        if (r.admin_unlocked) window.location.assign("/membership?tab=ziwei");
+        if (r.admin_unlocked) window.location.assign("/ziwei-doushu?unlocked=1");
         else alert("未取得綠界付款表單");
       }
     } catch (e) {
@@ -86,7 +86,7 @@ export default function ZiweiPaidPlans() {
       if (r.ecpay) submitToEcpay(r.ecpay, () => setLoading(false));
       else {
         setLoading(false);
-        if (r.admin_unlocked) window.location.assign("/membership?tab=ziwei");
+        if (r.admin_unlocked) window.location.assign("/ziwei-doushu?unlocked=1");
         else alert("未取得綠界付款表單");
       }
     } catch (e) {
