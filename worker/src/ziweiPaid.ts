@@ -49,11 +49,11 @@ export async function ziweiCheckoutPreview(req: Request, env: Env): Promise<Resp
   if (!user) return unauthorized(req, env, '請先登入');
   const body = await readBody<{ product_code?: string; snapshot_id?: string; period_key?: string }>(req);
   const product = body.product_code ?? ''; const snapshotId = body.snapshot_id ?? ''; const periodKey = body.period_key ?? '';
-  const catalog: Record<string, { name: string; amount: number; scope: string }> = {
-    ziwei_natal: { name: '紫微斗數｜本命深解', amount: 399, scope: '本命兩篇' },
-    ziwei_decade: { name: '紫微斗數｜十年大限深解', amount: 499, scope: '指定大限' },
-    ziwei_annual: { name: '紫微斗數｜年度流年攻略', amount: 399, scope: '指定流年' },
-    ziwei_full: { name: '紫微斗數｜全套深解', amount: 999, scope: '本命兩篇、指定大限與指定流年' },
+  const catalog: Record<string, { name: string; amount: number; scope: string; enabled: boolean }> = {
+    ziwei_natal: { name: '紫微斗數｜本命深解', amount: 399, scope: '本命兩篇', enabled: true },
+    ziwei_decade: { name: '紫微斗數｜十年大限深解', amount: 499, scope: '指定大限', enabled: true },
+    ziwei_annual: { name: '紫微斗數｜年度流年攻略', amount: 399, scope: '指定流年', enabled: true },
+    ziwei_full: { name: '紫微斗數｜全套深解', amount: 999, scope: '本命兩篇、指定大限與指定流年', enabled: true },
   };
   const item = catalog[product]; if (!item) return badRequest(req, env, '商品代碼無效');
   const snapshot = await env.DB.prepare('SELECT id,chart_json FROM ziwei_chart_snapshots WHERE id=? AND user_id=?').bind(snapshotId, user.id).first<{ id: string; chart_json: string }>();
@@ -69,6 +69,6 @@ export async function ziweiCheckoutPreview(req: Request, env: Env): Promise<Resp
     }
     if (!valid && !reason) reason = product === 'ziwei_full' ? '請選擇大限歲段與流年年份' : '所選期間不在命盤有效範圍';
   } catch { valid = false; reason = '命盤資料無效'; }
-  const canCheckout = valid && (env.ZIWEI_TEST_CHECKOUT_ENABLED === '1' || await isZiweiAdmin(req, env, user));
+  const canCheckout = valid && (item.enabled || env.ZIWEI_TEST_CHECKOUT_ENABLED === '1' || await isZiweiAdmin(req, env, user));
   return json(req, env, { product: { code: product, name: item.name, amount: item.amount, currency: 'TWD' }, snapshot_id: snapshot.id, period_key: valid ? periodKey : null, authorization_scope: item.scope, can_checkout: canCheckout, reason: canCheckout ? null : (valid ? '正式商品尚未開放結帳' : reason) });
 }
