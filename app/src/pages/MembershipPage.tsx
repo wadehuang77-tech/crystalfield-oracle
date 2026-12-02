@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Crown, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { membershipApi, type MembershipSubscription } from '../lib/api';
+import { membershipApi, type MembershipSubscription, ziweiApi, type ZiweiReportSummary } from '../lib/api';
 import {
   trackTarotSubscriptionCancelled,
   trackTarotSubscriptionPaymentFailed,
@@ -40,6 +40,7 @@ export default function MembershipPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState('');
+  const [ziweiReports, setZiweiReports] = useState<ZiweiReportSummary[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,6 +54,7 @@ export default function MembershipPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    ziweiApi.reports().then(({ reports }) => { if (!cancelled) setZiweiReports(reports); }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -81,6 +83,11 @@ export default function MembershipPage() {
     } finally {
       setRefreshing(false);
     }
+  };
+
+  const retryZiwei = async (id: string) => {
+    try { await ziweiApi.retry(id); const { reports } = await ziweiApi.reports(); setZiweiReports(reports); }
+    catch (err) { setError(err instanceof Error ? err.message : '紫微報告重試失敗'); }
   };
 
   const handleCancel = async () => {
@@ -181,6 +188,10 @@ export default function MembershipPage() {
               <p className="mt-6 text-xs text-amber-300/60 leading-relaxed">
                 綠界定期定額的取消是終止後續扣款，不會回收本期已成功付款的權益。
               </p>
+              <div className="mt-8 border-t border-amber-500/20 pt-6">
+                <h2 className="text-xl text-amber-100">紫微斗數報告</h2>
+                {ziweiReports.length === 0 ? <p className="mt-3 text-sm text-amber-200/60">尚無可回看的紫微報告。</p> : <div className="mt-3 space-y-3">{ziweiReports.map(report => <div key={report.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-slate-900/40 p-4"><div><p className="text-amber-100">{report.report_type}｜{report.period_key}</p><p className="text-xs text-amber-200/60">狀態：{report.status}</p></div>{report.status === 'failed' && <button onClick={() => retryZiwei(report.id)} className="rounded-lg bg-amber-600 px-3 py-2 text-sm">重試</button>}</div>)}</div>}
+              </div>
             </>
           )}
         </div>

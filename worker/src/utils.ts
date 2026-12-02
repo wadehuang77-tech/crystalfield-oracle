@@ -25,6 +25,7 @@ export interface Env {
   ECPAY_HASH_KEY?: string;
   ECPAY_HASH_IV?: string;
   ECPAY_ENV?: string;
+  ZIWEI_TEST_CHECKOUT_ENABLED?: string;
 
   RESEND_API_KEY?: string;
   MAIL_FROM_ADDRESS?: string;

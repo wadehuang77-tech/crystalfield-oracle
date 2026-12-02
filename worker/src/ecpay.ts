@@ -15,6 +15,7 @@ export interface SpreadCatalogItem {
   amount: number;
   category?: SpreadBundleCategory;
   bundle?: BundleGrant;
+  enabled?: boolean;
 }
 
 export const SPREAD_CATALOG: Record<string, SpreadCatalogItem> = {
@@ -49,6 +50,11 @@ export const SPREAD_CATALOG: Record<string, SpreadCatalogItem> = {
   vedic_life_full: { id: 'vedic_life_full', name: '印度占星｜人生全解', amount: 499 },
   vedic_complete: { id: 'vedic_complete', name: '印度占星｜完整人生地圖', amount: 699 },
   meditation_bundle: { id: 'meditation_bundle', name: '埃及十神冥想｜10 個音頻套裝', amount: 980 },
+  // 紫微斗數 P3：價格與正式販售範圍尚待確認，先保留測試設定並關閉結帳。
+  ziwei_natal: { id: 'ziwei_natal', name: '紫微斗數｜本命專題深解', amount: 399, enabled: false },
+  ziwei_decade: { id: 'ziwei_decade', name: '紫微斗數｜十年大限深解', amount: 499, enabled: false },
+  ziwei_annual: { id: 'ziwei_annual', name: '紫微斗數｜年度流年攻略', amount: 399, enabled: false },
+  ziwei_full: { id: 'ziwei_full', name: '紫微斗數｜全套', amount: 999, enabled: false },
 };
 
 export type CheckoutLocale = 'en' | 'zh-TW';

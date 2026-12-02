@@ -46,6 +46,8 @@ interface CreateOrderBody {
   guest_email?: string;
   context_id?: string;
   context_token?: string;
+  ziwei_snapshot_id?: string;
+  ziwei_period_key?: string;
 }
 
 const ORDER_TOKEN_SEC = 60 * 60 * 24 * 7;
@@ -80,12 +82,15 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
   const returnTo = normalizeCheckoutReturnTo(body.return_to, locale);
   const item = SPREAD_CATALOG[body.spread_id];
   if (!item) return badRequest(req, env, '商品代號錯誤');
+  const isZiweiCheckout = item.id.startsWith('ziwei_');
+  if (item.enabled === false && !(isZiweiCheckout && env.ZIWEI_TEST_CHECKOUT_ENABLED === '1')) return badRequest(req, env, '此紫微商品尚未開放正式結帳');
   const itemName = checkoutItemName(item, locale);
   const isNumerologyCheckout = item.id.startsWith('numerology_');
   const isHumanDesignCheckout = item.id.startsWith('human_design_');
   if (!user && isHumanDesignCheckout) return unauthorized(req, env, '請先登入再購買人類圖報告');
   const isVedicCheckout = item.id.startsWith('vedic_');
   const isMeditationCheckout = item.id === 'meditation_bundle';
+  if (isZiweiCheckout && !user) return unauthorized(req, env, '請先登入再購買紫微報告');
   if (!user && isMeditationCheckout) return unauthorized(req, env, '請先登入再購買冥想套裝');
   if (!user && isVedicCheckout) return unauthorized(req, env, '請先登入再購買印度占星報告');
   const shouldAdminInstantUnlock = isAdmin;
@@ -127,6 +132,13 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
 
   const picks = expectedCount > 0 ? sanitizePicks(body.picks, expectedCount) : null;
   let picksPayload = picks ? JSON.stringify(picks) : null;
+  if (isZiweiCheckout) {
+    const snapshotId = typeof body.ziwei_snapshot_id === 'string' ? body.ziwei_snapshot_id.trim() : '';
+    const periodKey = typeof body.ziwei_period_key === 'string' ? body.ziwei_period_key.trim() : '';
+    if (!snapshotId || !periodKey || !user || !await env.DB.prepare('SELECT id FROM ziwei_chart_snapshots WHERE id = ? AND user_id = ?').bind(snapshotId, user.id).first()) return badRequest(req, env, '紫微命盤快照或期間無效');
+    if (item.id === 'ziwei_full' && !/^[^|]{1,80}\|\d{4}$/.test(periodKey)) return badRequest(req, env, '紫微全套期間格式無效');
+    picksPayload = JSON.stringify({ snapshot_id: snapshotId, period_key: periodKey });
+  }
   if (isVedicCheckout) {
     const chartId = typeof body.context_id === 'string' ? body.context_id.trim() : '';
     const chartToken = typeof body.context_token === 'string' ? body.context_token.trim() : '';
@@ -189,7 +201,7 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
       user?.email ?? guestEmail,
       isTarotSubscriptionPlan(item.id)
         ? 'subscription'
-        : (isHumanDesignCheckout ? 'human_design' : (isVedicCheckout ? 'vedic_astrology' : 'spread')),
+        : (isHumanDesignCheckout ? 'human_design' : (isVedicCheckout ? 'vedic_astrology' : (isZiweiCheckout ? 'ziwei' : 'spread'))),
       item.id,
       item.name,
       item.amount,

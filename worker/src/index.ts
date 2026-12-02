@@ -22,6 +22,8 @@ import {
   validateTarotRecurringParameters,
 } from './subscriptions';
 import { isTarotSubscriptionPlan } from './tarotCatalog';
+import { grantZiweiOrder, ziweiSnapshot } from './ziweiPaid';
+import { createZiweiReport, ziweiReports } from './ziweiReports';
 import {
   requestPasswordReset,
   resetPassword,
@@ -419,6 +421,9 @@ export default {
       if (path === '/api/checkout/catalog'      && req.method === 'GET')  {
         return await json(req, env, { catalog: SPREAD_CATALOG });
       }
+      if (path === '/api/ziwei/snapshots' && (req.method === 'GET' || req.method === 'POST')) return await ziweiSnapshot(req, env);
+      if (path === '/api/ziwei/reports' && req.method === 'POST') return await createZiweiReport(req, env);
+      if (path.startsWith('/api/ziwei/reports')) return await ziweiReports(req, env, path);
       if (path.startsWith('/api/orders/') && req.method === 'GET') {
         const rl = await rateLimit(env, 'order-get-ip', clientIp(req), 100, 300);
         if (!rl.allowed) return await tooManyRequests(req, env);
@@ -1330,11 +1335,11 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
   }
 
   const order = await env.DB.prepare(
-    `SELECT id, user_id, merchant_trade_no, item_id, item_type, amount, status
+    `SELECT id, user_id, merchant_trade_no, item_id, item_type, amount, status, picks_payload
        FROM orders WHERE merchant_trade_no = ?`
   ).bind(merchantTradeNo).first<{
     id: string; user_id: string | null; merchant_trade_no: string; item_id: string;
-    item_type: string; amount: number; status: string;
+    item_type: string; amount: number; status: string; picks_payload: string | null;
   }>();
   const now = new Date().toISOString();
   const rawCallback = JSON.stringify(params);
@@ -1393,6 +1398,7 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
     }
 
     if (order.status === 'paid') {
+      await grantZiweiOrder(env, order).catch(() => {});
       if (isTarotSubscriptionPlan(order.item_id)) {
         try {
           await markMembershipFirstPaymentPaid(env, order, params);
@@ -1470,6 +1476,8 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
         `).bind(order.item_id, now, order.user_id).run().catch(() => {});
       } else if (order.item_id === 'meditation_bundle') {
         await env.DB.prepare("INSERT OR IGNORE INTO meditation_entitlements (id,user_id,product_code,status,order_id) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(), order.user_id, 'meditation_bundle', 'active', order.id).run().catch(() => {});
+      } else if (order.item_id.startsWith('ziwei_')) {
+        await grantZiweiOrder(env, order).catch(() => {});
       }
     }
   } else {

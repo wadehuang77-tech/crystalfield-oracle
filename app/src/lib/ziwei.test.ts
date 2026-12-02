@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateZiwei, annualChart, EARTHLY_BRANCHES } from './ziwei';
+import { NATAL_CASES, ZIWEI_RULES_VERSION } from './ziwei-spec';
+
+test('versioned natal acceptance cases are defined', () => {
+  assert.equal(ZIWEI_RULES_VERSION, 'north-school-v1');
+  assert.deepEqual(NATAL_CASES.map(c => c.id), ['N01', 'N02', 'N03']);
+  const childHour = calculateZiwei({ calendar: 'solar', date: '2000-01-01', time: '23:30', timezone: 'Asia/Taipei', gender: 'male' });
+  assert.equal(childHour.palaces.length, 12);
+  assert.equal(childHour.palaces.every(p => Array.isArray(p.stars)), true);
+});
 
 test('reference charts: life/body/bureau/stars/limits', () => {
   const male = calculateZiwei({ calendar: 'solar', date: '2000-01-01', time: '12:00', timezone: 'Asia/Taipei', gender: 'male' });
