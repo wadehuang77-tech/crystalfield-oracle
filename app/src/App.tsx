@@ -40,6 +40,7 @@ import { RenderYearProvider } from './contexts/RenderYearContext';
 import AdminReviewsPage from './pages/AdminReviewsPage';
 import { ReviewHomeSection } from './components/ReviewHomeSection';
 import MeditationPage from './pages/MeditationPage';
+import ZiweiDoushuPage from './pages/ZiweiDoushuPage';
 import { RouteFallback, RouteLoadErrorBoundary, lazyRoute, ssrRoutesReady } from './lib/lazyRoute';
 import { startRoutePrefetch } from './lib/routePrefetch';
 // Keep this stylesheet in the entry CSS: loading it with the lazy chunk would restyle the prerendered page after first paint.
@@ -118,6 +119,7 @@ const routeConfig = [
   { path: '/human-design/profile', element: <HumanDesignArticlePage slug="profile" /> },
   { path: '/human-design/birth-time', element: <HumanDesignArticlePage slug="birth-time" /> },
   { path: '/vedic-astrology', element: <VedicAstrologyPage /> },
+  { path: '/ziwei-doushu', element: <ZiweiDoushuPage /> },
   { path: '/meditation', element: <div data-meditation-page><MeditationPage /></div> },
   { path: '/meditation/high-priest', element: <div data-meditation-page><MeditationPage /></div> },
   { path: '/vedic-astrology/what-is-vedic-astrology', element: <VedicAstrologyArticlePage slug="what-is-vedic-astrology" /> },

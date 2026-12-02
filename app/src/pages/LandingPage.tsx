@@ -42,6 +42,18 @@ const CARDS = [
     borderGlow: 'rgba(20,184,166,0.4)',
   },
   {
+    id: 'ziwei-doushu',
+    icon: '🪐',
+    title: '紫微斗數',
+    tagline: '用三層命盤看見你的生命節奏',
+    description: '輸入出生資料，探索本命、十年大運與流年的提醒。',
+    button: '開始排盤',
+    href: '/ziwei-doushu',
+    glow: 'rgba(244,114,182,0.55)',
+    glowSolid: '#f472b6',
+    borderGlow: 'rgba(244,114,182,0.4)',
+  },
+  {
     id: 'meditation',
     icon: '𓂀',
     title: '《埃及十神冥想｜喚醒靈魂深處的古老智慧》',

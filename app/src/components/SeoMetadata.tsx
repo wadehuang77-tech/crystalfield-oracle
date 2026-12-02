@@ -106,6 +106,13 @@ const BASE_PUBLIC_SEO: Record<string, SeoConfig> = {
     h1: vedicLandingContent.zhHant.h1,
     intro: vedicLandingContent.zhHant.intro,
   },
+  '/ziwei-doushu': {
+    title: '紫微斗數排盤｜本命、十年大運與流年｜晶域心語',
+    description: '輸入出生日期、時辰、時區與性別，探索紫微斗數本命、十年大運與流年盤面，作為自我覺察與行動整理的參考。',
+    canonical: 'https://www.crystalfield101.com/ziwei-doushu/',
+    h1: '紫微斗數｜看見你的生命節奏',
+    intro: '用一張結構化命盤，慢慢探索自己的能力、關係與下一步。',
+  },
   '/meditation': {
     title: '埃及十神冥想｜哈索爾女神冥想免費試聽｜晶域心語',
     description: '跟著哈索爾女神走進古埃及神殿，在引導冥想中感受愛與喜悅，把溫柔留給自己。免費完整試聽哈索爾女神篇，並探索晶域心語的埃及十神冥想系列。',
@@ -186,6 +193,7 @@ const ENGLISH_PUBLIC_SEO: Record<string, Pick<SeoConfig, 'title' | 'description'
     h1: vedicLandingContent.en.h1,
     intro: vedicLandingContent.en.intro,
   },
+  '/ziwei-doushu': { title: 'Zi Wei Dou Shu Birth Chart | Crystal Field', description: 'Explore a Zi Wei Dou Shu chart with natal palaces, decade cycles, and annual themes as prompts for self-reflection.', h1: 'Zi Wei Dou Shu', intro: 'Use a structured chart to reflect on strengths, relationships, and possible next steps.' },
 };
 
 const noindexPaths = new Set([
