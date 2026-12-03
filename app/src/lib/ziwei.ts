@@ -67,6 +67,18 @@ export function annualChart(chart: ZiweiChart, year: number) {
   transforms.forEach((star, i) => { const palace = palaces.find(p => p.stars.includes(star)); (palace ?? palaces[(flowPalace + i) % 12]).transforms.push({ star, kind: ['化祿', '化權', '化科', '化忌'][i], source: '流年' }); });
   return { year, stem: cyc.stem, branch: cyc.branch, flowPalace, palaces, limit: chart.limits.find(limit => { const age = currentAge(chart.solarDate, year); return age >= limit.start && age <= limit.end; }) ?? null };
 }
+export function decadeChart(chart: ZiweiChart, period: string) {
+  const limit = chart.limits.find(l => l.label === period);
+  if (!limit) throw new Error('所選大限不屬於此命盤');
+  const branch = chart.palaces[limit.palace].branch;
+  const stem = palaceStem(chart.yearStem, EARTHLY_BRANCHES.indexOf(branch as typeof EARTHLY_BRANCHES[number]));
+  const palaces = chart.palaces.map(p => ({ ...p, stars: normalizedStars(p.stars), transforms: p.transforms.filter(t => t.source !== '大限') }));
+  FOUR_TRANSFORM[stem].forEach((star, i) => {
+    const palace = palaces.find(p => p.stars.includes(star));
+    if (palace) palace.transforms.push({ star, kind: ['化祿','化權','化科','化忌'][i], source: '大限' });
+  });
+  return { limit, stem, branch, flowPalace: limit.palace, palaces };
+}
 const MONTH_STEM_START: Record<string, number> = { 甲: 2, 己: 2, 乙: 4, 庚: 4, 丙: 6, 辛: 6, 丁: 8, 壬: 8, 戊: 0, 癸: 0 };
 export type ZiweiFlowMonth = { month: number; start: string; end: string; stem: string; branch: string; palace: number; palaceName: string; stars: string[]; leap: boolean };
 /** Version 1 uses the site's Gregorian year boundary and twelve solar calendar month chapters.

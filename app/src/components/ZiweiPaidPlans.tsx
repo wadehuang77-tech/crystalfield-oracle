@@ -9,39 +9,42 @@ const plans = [
   ["ziwei_full", "紫微全套", "NT$999", "選擇 10 年期間與年份"],
 ] as const;
 type Product = (typeof plans)[number][0];
-const decadeOptions = ["5–14 歲", "15–24 歲", "25–34 歲"];
+
 export default function ZiweiPaidPlans() {
   const [snapshots, setSnapshots] = useState<
-    Array<{ id: string; created_at: string }>
+    Array<{ id: string; created_at: string; chart_json: string }>
   >([]);
   const [snapshot, setSnapshot] = useState("");
   const [product, setProduct] = useState<Product>("ziwei_natal");
-  const [period, setPeriod] = useState("");
+
   const [decade, setDecade] = useState("");
   const [year, setYear] = useState("");
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    ziweiApi
-      .snapshots()
-      .then((r) => {
-        setSnapshots(r.snapshots);
-        if (!snapshot && r.snapshots[0]) setSnapshot(r.snapshots[0].id);
-      })
-      .catch(() => {});
+    const refresh = (event?: Event) => ziweiApi.snapshots().then(r => {
+      setSnapshots(r.snapshots);
+      setSnapshot(previous => (event as CustomEvent<string> | undefined)?.detail ?? (r.snapshots.some(s => s.id === previous) ? previous : r.snapshots[0]?.id ?? ''));
+    }).catch(() => {});
+    void refresh();
+    window.addEventListener('ziwei-saved', refresh);
+    return () => window.removeEventListener('ziwei-saved', refresh);
   }, []);
+  const decadeOptions: string[] = (() => { try { return JSON.parse(snapshots.find(s => s.id === snapshot)?.chart_json ?? '{}').limits?.map((l: {label:string}) => l.label) ?? []; } catch { return []; } })();
   const selected =
     product === "ziwei_full"
       ? `${decade}|${year}`
       : product === "ziwei_natal"
         ? "natal"
-        : period;
+        : product === "ziwei_decade" ? decade : year;
   const choose = (p: Product) => {
     setProduct(p);
+    setDecade("");
+    setYear("");
     setPreview(null);
     if (p === "ziwei_natal") {
-      setPeriod("natal");
+
       setOpen(true);
     } else setOpen(true);
   };
@@ -60,16 +63,8 @@ export default function ZiweiPaidPlans() {
         alert(p.reason || "目前無法解鎖");
         return;
       }
-      const r = await checkoutApi.createOrder(product, undefined, undefined, {
-        ziwei_snapshot_id: snapshot,
-        ziwei_period_key: selected,
-      });
-      if (r.ecpay) submitToEcpay(r.ecpay, () => setLoading(false));
-      else {
-        setLoading(false);
-        if (r.admin_unlocked) window.location.assign("/ziwei-doushu?unlocked=1");
-        else alert("未取得綠界付款表單");
-      }
+      setPreview(p);
+      setLoading(false);
     } catch (e) {
       setLoading(false);
       alert(e instanceof Error ? e.message : "建立訂單失敗");
@@ -101,9 +96,9 @@ export default function ZiweiPaidPlans() {
         : !year
           ? "請選擇流年年份"
           : ""
-      : product === "ziwei_decade" && !period
-        ? "請選擇一段 10 年期間"
-        : product === "ziwei_annual" && !period
+      : product === "ziwei_decade" && !decade
+        ? "請選擇大限歲段"
+        : product === "ziwei_annual" && !year
           ? "請選擇流年年份"
           : "";
   return (
@@ -158,6 +153,8 @@ export default function ZiweiPaidPlans() {
                 value={snapshot}
                 onChange={(e) => {
                   setSnapshot(e.target.value);
+                  setDecade("");
+                  setYear("");
                   setPreview(null);
                 }}
                 className="mt-2 w-full rounded-xl bg-slate-800 p-3"
@@ -180,7 +177,7 @@ export default function ZiweiPaidPlans() {
                 你想看哪一段 10 年？
                 <select
                   value={decade}
-                  onChange={(e) => setDecade(e.target.value)}
+                  onChange={(e) => { setDecade(e.target.value); setPreview(null); }}
                   className="mt-2 w-full rounded-xl bg-slate-800 p-3"
                 >
                   <option value="">請選擇大限歲段</option>
@@ -195,7 +192,7 @@ export default function ZiweiPaidPlans() {
                 你想看哪一年？
                 <select
                   value={year}
-                  onChange={(e) => setYear(e.target.value)}
+                  onChange={(e) => { setYear(e.target.value); setPreview(null); }}
                   className="mt-2 w-full rounded-xl bg-slate-800 p-3"
                 >
                   <option value="">請選擇流年年份</option>
@@ -210,6 +207,25 @@ export default function ZiweiPaidPlans() {
             {missing && (
               <p className="mt-3 text-sm text-amber-300">{missing}</p>
             )}
+      {preview && (
+        <div className="mt-5 rounded-2xl border border-amber-300/30 p-5">
+          <p>
+            {preview.product.name}｜{preview.product.currency}{" "}
+            {preview.product.amount}
+          </p>
+          <p className="mt-2 text-sm">{preview.authorization_scope}｜期間：{selected === "natal" ? "本命" : selected}</p>
+          {preview.can_checkout && (
+            <button
+              type="button"
+              onClick={pay}
+              disabled={loading}
+              className="mt-4 rounded-xl bg-amber-500 px-5 py-3 font-semibold text-slate-950"
+            >
+              {loading ? "前往綠界…" : "前往綠界付款"}
+            </button>
+          )}
+        </div>
+      )}
             <div className="mt-6 flex gap-3">
               <button
                 type="button"
@@ -223,10 +239,10 @@ export default function ZiweiPaidPlans() {
                 onClick={
                   product === "ziwei_natal" ? previewCheckout : previewCheckout
                 }
-                disabled={!snapshot || Boolean(missing)}
+                disabled={loading || !snapshot || Boolean(missing)}
                 className="rounded-xl bg-amber-500 px-4 py-3 font-semibold text-slate-950 disabled:opacity-40"
               >
-                付費解鎖
+                {loading ? "確認中…" : "確認方案與期間"}
               </button>
             </div>
           </div>
@@ -239,6 +255,8 @@ export default function ZiweiPaidPlans() {
             value={snapshot}
             onChange={(e) => {
               setSnapshot(e.target.value);
+                  setDecade("");
+                  setYear("");
               setPreview(null);
             }}
             className="mt-2 w-full max-w-md rounded-xl bg-slate-900 p-3"
@@ -254,25 +272,7 @@ export default function ZiweiPaidPlans() {
           </select>
         </label>
       </div>
-      {preview && (
-        <div className="mt-5 rounded-2xl border border-amber-300/30 p-5">
-          <p>
-            {preview.product.name}｜{preview.product.currency}{" "}
-            {preview.product.amount}
-          </p>
-          <p className="mt-2 text-sm">{preview.authorization_scope}</p>
-          {preview.can_checkout && (
-            <button
-              type="button"
-              onClick={pay}
-              disabled={loading}
-              className="mt-4 rounded-xl bg-amber-500 px-5 py-3 font-semibold text-slate-950"
-            >
-              {loading ? "前往綠界…" : "前往綠界付款"}
-            </button>
-          )}
-        </div>
-      )}
+
     </section>
   );
 }

@@ -16,13 +16,29 @@ export function ziweiScopes(itemId: string, periodKey: string): Array<{ scope: Z
   return [];
 }
 
+export function ziweiPeriodError(product: string, period: string, chart: { limits?: Array<{ label: string }> }): string | null {
+  const [decade, year] = product === 'ziwei_full' ? period.split('|') : [product === 'ziwei_decade' ? period : '', product === 'ziwei_annual' ? period : ''];
+  if (product === 'ziwei_natal') return period === 'natal' ? null : "期間必須為本命";
+  if (product === 'ziwei_decade' || product === 'ziwei_full') {
+    if (!decade) return "請選擇大限歲段";
+    if (!chart.limits?.some(limit => limit.label === decade)) return "所選大限不屬於此命盤";
+  }
+  if (product === 'ziwei_annual' || product === 'ziwei_full') {
+    if (!year) return "請選擇流年年份";
+    if (!/^\d{4}$/.test(year) || +year < 1900 || +year > 2100) return "流年年份無效";
+  }
+  return ziweiScopes(product, period).length && (product !== 'ziwei_full' || period.split('|').length === 2) ? null : "商品或期間無效";
+}
+
 export async function grantZiweiOrder(env: Env, order: { id: string; user_id: string | null; item_id: string; picks_payload: string | null }): Promise<void> {
   if (!order.user_id || !isZiweiProduct(order.item_id)) return;
+  const paid = await env.DB.prepare("SELECT id FROM orders WHERE id=? AND user_id=? AND status IN ('paid','complimentary')").bind(order.id, order.user_id).first();
+  if (!paid) return;
   let payload: { snapshot_id?: string; period_key?: string } = {};
   try { payload = JSON.parse(order.picks_payload ?? '{}'); } catch { return; }
   if (!payload.snapshot_id || !payload.period_key) return;
-  const snapshot = await env.DB.prepare('SELECT id FROM ziwei_chart_snapshots WHERE id = ? AND user_id = ?').bind(payload.snapshot_id, order.user_id).first();
-  if (!snapshot) return;
+  const snapshot = await env.DB.prepare('SELECT id,chart_json FROM ziwei_chart_snapshots WHERE id = ? AND user_id = ?').bind(payload.snapshot_id, order.user_id).first<{ id: string; chart_json: string }>();
+  if (!snapshot || ziweiPeriodError(order.item_id, payload.period_key, JSON.parse(snapshot.chart_json))) return;
   for (const grant of ziweiScopes(order.item_id, payload.period_key)) {
     const entitlementId = crypto.randomUUID();
     await env.DB.prepare(`INSERT OR IGNORE INTO ziwei_entitlements (id,user_id,snapshot_id,order_id,scope,period_key) VALUES (?,?,?,?,?,?)`)
@@ -34,7 +50,7 @@ export async function ziweiSnapshot(req: Request, env: Env): Promise<Response> {
   const user = await readSession(req, env);
   if (!user) return unauthorized(req, env, '請先登入以保存紫微命盤');
   if (req.method === 'GET') {
-    const rows = await env.DB.prepare('SELECT id,input_json,chart_json,rules_version,created_at FROM ziwei_chart_snapshots WHERE user_id=? ORDER BY created_at DESC LIMIT 20').bind(user.id).all();
+    const rows = await env.DB.prepare('SELECT id,input_json,chart_json,rules_version,created_at FROM ziwei_chart_snapshots WHERE user_id=? ORDER BY created_at DESC').bind(user.id).all();
     return json(req, env, { snapshots: rows.results });
   }
   const body = await readBody<{ input?: unknown; chart?: unknown; rules_version?: unknown }>(req);
@@ -58,17 +74,9 @@ export async function ziweiCheckoutPreview(req: Request, env: Env): Promise<Resp
   const item = catalog[product]; if (!item) return badRequest(req, env, '商品代碼無效');
   const snapshot = await env.DB.prepare('SELECT id,chart_json FROM ziwei_chart_snapshots WHERE id=? AND user_id=?').bind(snapshotId, user.id).first<{ id: string; chart_json: string }>();
   if (!snapshot) return forbidden(req, env, '命盤不屬於目前會員');
-  let valid = Boolean(periodKey); let reason = valid ? '' : '請選擇有效期間';
-  try {
-    const chart = JSON.parse(snapshot.chart_json) as { limits?: Array<{ label: string }> };
-    if (product === 'ziwei_decade') valid = Boolean(chart.limits?.some(limit => limit.label === periodKey));
-    if (product === 'ziwei_annual') valid = /^\d{4}$/.test(periodKey) && Number(periodKey) >= 1900 && Number(periodKey) <= 2100;
-    if (product === 'ziwei_full') {
-      const [decade, year] = periodKey.split('|');
-      valid = Boolean(decade && chart.limits?.some(limit => limit.label === decade) && /^\d{4}$/.test(year ?? '') && Number(year) >= 1900 && Number(year) <= 2100);
-    }
-    if (!valid && !reason) reason = product === 'ziwei_full' ? '請選擇大限歲段與流年年份' : '所選期間不在命盤有效範圍';
-  } catch { valid = false; reason = '命盤資料無效'; }
+  let reason: string | null = "命盤資料無效";
+  try { reason = ziweiPeriodError(product, periodKey, JSON.parse(snapshot.chart_json)); } catch {}
+  const valid = !reason;
   const canCheckout = valid && (item.enabled || env.ZIWEI_TEST_CHECKOUT_ENABLED === '1' || await isZiweiAdmin(req, env, user));
   return json(req, env, { product: { code: product, name: item.name, amount: item.amount, currency: 'TWD' }, snapshot_id: snapshot.id, period_key: valid ? periodKey : null, authorization_scope: item.scope, can_checkout: canCheckout, reason: canCheckout ? null : (valid ? '正式商品尚未開放結帳' : reason) });
 }

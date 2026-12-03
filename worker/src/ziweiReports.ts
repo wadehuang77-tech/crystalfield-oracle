@@ -1,24 +1,35 @@
 import { badRequest, forbidden, json, readBody, readSession, unauthorized, type Env } from './utils';
-import { isZiweiAdmin } from './ziweiPaid';
+import { grantZiweiOrder, isZiweiAdmin, ziweiPeriodError } from './ziweiPaid';
+import { annualChart, decadeChart, flowMonths, interpretation, type ZiweiChart } from '../../app/src/lib/ziwei';
 
 type ReportRow = { id: string; user_id: string; snapshot_id: string; entitlement_id: string; report_type: string; period_key: string; status: string; report_json: string | null; error_code: string | null; updated_at: string };
 
 async function access(env: Env, userId: string, entitlementId: string, type: string, periodKey: string) {
-  return env.DB.prepare(`SELECT e.id,e.snapshot_id FROM ziwei_entitlements e WHERE e.id=? AND e.user_id=? AND e.scope=? AND e.period_key=? AND e.status='active'`).bind(entitlementId, userId, type, periodKey).first<{ id: string; snapshot_id: string }>();
+  return env.DB.prepare(`SELECT e.id,e.snapshot_id FROM ziwei_entitlements e JOIN orders o ON o.id=e.order_id WHERE o.status IN ('paid','complimentary') AND e.id=? AND e.user_id=? AND e.scope=? AND e.period_key=? AND e.status='active'`).bind(entitlementId, userId, type, periodKey).first<{ id: string; snapshot_id: string }>();
 }
 
-function reportText(snapshot: { chart_json: string; rules_version?: string }, type: string, periodKey: string) {
-  const chart = JSON.parse(snapshot.chart_json) as { palaces?: Array<{ name: string; stars?: string[]; branch?: string }> };
-  const palace = (name: string) => chart.palaces?.find(p => p.name === name);
-  const career = palace('官祿'); const wealth = palace('財帛'); const relationship = palace('夫妻'); const fortune = palace('福德');
-  if (type === 'natal_career') return { title: '事業與財富藍圖', period_key: periodKey, sections: [{ heading: '官祿宮做事風格', body: `${career?.name ?? '官祿宮'}（${career?.branch ?? ''}）${(career?.stars ?? []).join('、') || '目前沒有主星'}，適合先整理自己的節奏與可持續的方法。` }, { heading: '財帛宮資源管理', body: `${wealth?.name ?? '財帛宮'}（${wealth?.branch ?? ''}）${(wealth?.stars ?? []).join('、') || '目前沒有主星'}，可以觀察收入習慣、能力變現與守成方式。` }, { heading: '今天的小行動', body: '寫下目前最想累積的一項能力，安排一個本週可完成的小步驟。' }] };
-  if (type === 'natal_relationship') return { title: '感情與親密關係', period_key: periodKey, sections: [{ heading: '夫妻宮互動線索', body: `${relationship?.name ?? '夫妻宮'}（${relationship?.branch ?? ''}）${(relationship?.stars ?? []).join('、') || '目前沒有主星'}，可用來觀察彼此靠近與溝通的方式。` }, { heading: '福德與子女宮', body: `福德宮${(fortune?.stars ?? []).join('、') || '目前沒有主星'}與子女宮的互動，提醒你在親密關係中保留說明感受的時間。` }, { heading: '今天的小行動', body: '選一件小事，用「我感受到……我希望……」說清楚自己的需要。' }] };
-  if (type === 'annual') {
-    const year = Number(periodKey); const stems = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸']; const branches = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']; const start = { 甲: 2, 己: 2, 乙: 4, 庚: 4, 丙: 6, 辛: 6, 丁: 8, 壬: 8, 戊: 0, 癸: 0 }[stems[((year - 4) % 10 + 10) % 10]] ?? 0;
-    const months = Array.from({ length: 12 }, (_, i) => { const palaceIndex = chart.palaces?.findIndex(p => p.branch === branches[(2 + i) % 12]) ?? -1; const palace = chart.palaces?.[palaceIndex]; const startDate = new Date(Date.UTC(year, i, 1)); const endDate = new Date(Date.UTC(year, i + 1, 0)); return { month: i + 1, start: startDate.toISOString().slice(0, 10), end: endDate.toISOString().slice(0, 10), stem: stems[(start + i) % 10], branch: branches[(2 + i) % 12], palace: palace?.name ?? '命宮', stars: palace?.stars ?? [], advice: i % 2 === 0 ? '適合推進一個清楚的小目標。' : '適合盤整節奏，留意人際與合約細節。' }; });
-    return { title: `${year} 年度流年攻略`, period_key: periodKey, rules_version: snapshot.rules_version ?? 'unknown', chapters: months };
-  }
-  return { title: '十年大限深解', period_key: periodKey, sections: [{ heading: '十年發展方向', body: `以${periodKey}這段大限為整理單位，結合本命強項，選一個值得持續投入的方向。` }, { heading: '近期小行動', body: '把方向拆成一個可在七天內完成的行動，並記錄回饋。' }] };
+export function reportText(snapshot: { chart_json: string; rules_version?: string }, type: string, periodKey: string) {
+  const chart = JSON.parse(snapshot.chart_json) as ZiweiChart;
+  const product = type.startsWith('natal_') ? 'ziwei_natal' : 'ziwei_' + type;
+  const error = ziweiPeriodError(product, periodKey, chart);
+  if (error || chart.palaces?.length !== 12) throw new Error(error || 'INVALID_CHART');
+  const annual = type === 'annual' ? annualChart(chart, Number(periodKey)) : null;
+  const decade = type === 'decade' ? decadeChart(chart, periodKey) : null;
+  const limit = decade?.limit ?? null;
+  const palaces = annual?.palaces ?? decade?.palaces ?? chart.palaces;
+  const layer = annual ? '流年' : limit ? '大限' : '本命';
+  const focus = annual ? annual.flowPalace : limit ? limit.palace : 0;
+  const names = type === 'natal_career' ? ['命宮','官祿','財帛','遷移','田宅'] : type === 'natal_relationship' ? ['夫妻','福德','子女','交友','命宮'] : palaces.map(p => p.name);
+  const sections = names.map(name => {
+    const palace = palaces.find(p => p.name === name)!;
+    const reading = interpretation(chart, palace, layer, type === 'natal_relationship' ? '關係' : '生活規劃');
+    return { heading: palace.name + '（' + palace.branch + '）', body: [reading.focus, reading.triad, reading.reminder, reading.action].join('\n') };
+  });
+  if (limit || annual) sections.unshift({ heading: '所選期間盤面', body: annual ? annual.year + ' 年｜' + annual.stem + annual.branch + '｜流年命宮落本命' + palaces[focus].name + '｜對應大限：' + (annual.limit?.label ?? '尚未起大限') : limit!.label + '｜' + limit!.direction + '｜大限命宮落本命' + palaces[focus].name + '（' + palaces[focus].branch + '）｜主星：' + palaces[focus].stars.join('、') });
+  return { title: type === 'natal_career' ? '事業與財富藍圖' : type === 'natal_relationship' ? '感情與親密關係' : type === 'annual' ? periodKey + ' 年度流年攻略' : periodKey + ' 十年大限深解', period_key: periodKey, rules_version: snapshot.rules_version, birth_date: chart.solarDate, sections,
+    chapters: annual ? flowMonths(chart, annual.year).map(m => ({ ...m, heading: m.month + ' 月｜' + m.stem + m.branch, body: m.start + ' 至 ' + m.end + '｜本命' + m.palaceName + '｜' + m.stars.join('、') })) : [],
+    period_chart: annual ?? decade ?? { palaces },
+  };
 }
 
 async function generate(env: Env, row: ReportRow) {
@@ -30,15 +41,17 @@ async function generate(env: Env, row: ReportRow) {
 
 export async function generateReportsForOrder(env: Env, order: { id: string; user_id: string | null; item_id: string }): Promise<void> {
   if (!order.user_id || !order.item_id.startsWith('ziwei_')) return;
+  const paid = await env.DB.prepare("SELECT id FROM orders WHERE id=? AND user_id=? AND status IN ('paid','complimentary')").bind(order.id, order.user_id).first();
+  if (!paid) return;
   const rows = await env.DB.prepare('SELECT id,snapshot_id,scope,period_key FROM ziwei_entitlements WHERE order_id=? AND user_id=? AND status=\'active\'').bind(order.id, order.user_id).all<{ id: string; snapshot_id: string; scope: string; period_key: string }>();
   for (const grant of rows.results) {
-    const existing = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND report_type=? AND period_key=?').bind(order.user_id, grant.scope, grant.period_key).first<ReportRow>();
+    const existing = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND snapshot_id=? AND report_type=? AND period_key=?').bind(order.user_id, grant.snapshot_id, grant.scope, grant.period_key).first<ReportRow>();
     if (existing?.status === 'completed') continue;
     const id = existing?.id ?? crypto.randomUUID();
     await env.DB.prepare('INSERT OR IGNORE INTO ziwei_reports(id,user_id,snapshot_id,entitlement_id,report_type,period_key) VALUES (?,?,?,?,?,?)').bind(id, order.user_id, grant.snapshot_id, grant.id, grant.scope, grant.period_key).run();
     const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE id=? AND user_id=?').bind(id, order.user_id).first<ReportRow>();
     if (!row) continue;
-    const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',lease_until=datetime('now','+2 minutes'),updated_at=datetime('now') WHERE id=? AND status IN ('pending','failed') RETURNING id").bind(row.id).first();
+    const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',lease_until=datetime('now','+2 minutes'),updated_at=datetime('now') WHERE id=? AND (status IN ('pending','failed') OR (status='processing' AND (lease_until IS NULL OR lease_until < datetime('now')))) RETURNING id").bind(row.id).first();
     if (claim) { try { await generate(env, { ...row, status: 'processing' }); } catch { await env.DB.prepare("UPDATE ziwei_reports SET status='failed',error_code='GENERATION_FAILED',lease_until=NULL,updated_at=datetime('now') WHERE id=?").bind(row.id).run(); } }
   }
 }
@@ -47,17 +60,31 @@ export async function ziweiReports(req: Request, env: Env, path: string): Promis
   const user = await readSession(req, env, true);
   if (!user) return unauthorized(req, env, '請先登入');
   if (req.method === 'GET' && path === '/api/ziwei/reports') {
-    const rows = await env.DB.prepare('SELECT id,report_type,period_key,status,error_code,updated_at FROM ziwei_reports WHERE user_id=? ORDER BY updated_at DESC').bind(user.id).all();
-    return json(req, env, { reports: rows.results });
+    const orders = await env.DB.prepare("SELECT id,user_id,item_id,picks_payload,status FROM orders WHERE user_id=? AND item_id IN ('ziwei_natal','ziwei_decade','ziwei_annual','ziwei_full') ORDER BY created_at DESC").bind(user.id).all<{ id: string; user_id: string; item_id: string; picks_payload: string | null; status: string }>();
+    const notices: Array<{ id: string; message: string }> = [];
+    for (const order of orders.results) {
+      if (order.status === 'pending') { notices.push({ id: order.id, message: "付款確認中" }); continue; }
+      if (!['paid','complimentary'].includes(order.status)) continue;
+      try {
+        await grantZiweiOrder(env, order);
+        const grants = await env.DB.prepare("SELECT id FROM ziwei_entitlements WHERE order_id=? AND user_id=? AND status='active'").bind(order.id, user.id).first();
+        if (!grants) { notices.push({ id: order.id, message: "已付款：命盤或期間資料不完整，請提供訂單編號聯絡客服補綁，無須再次購買。" }); continue; }
+        await generateReportsForOrder(env, order);
+      } catch { notices.push({ id: order.id, message: "生成失敗，請重試" }); }
+    }
+    const rows = await env.DB.prepare("SELECT r.id,r.snapshot_id,r.report_type,r.period_key,r.status,r.error_code,r.updated_at FROM ziwei_reports r JOIN ziwei_entitlements e ON e.id=r.entitlement_id JOIN orders o ON o.id=e.order_id WHERE r.user_id=? AND e.user_id=r.user_id AND e.snapshot_id=r.snapshot_id AND e.scope=r.report_type AND e.period_key=r.period_key AND e.status='active' AND o.status IN ('paid','complimentary') ORDER BY r.updated_at DESC").bind(user.id).all();
+    return json(req, env, { reports: rows.results, notices });
   }
   const match = path.match(/^\/api\/ziwei\/reports\/([A-Za-z0-9_-]{1,80})(\/retry)?$/);
   if (!match) return badRequest(req, env, '報告路徑無效');
   const id = match[1];
   const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE id=? AND user_id=?').bind(id, user.id).first<ReportRow>();
   if (!row) return forbidden(req, env, '無法取得此報告');
+  const permission = await access(env, user.id, row.entitlement_id, row.report_type, row.period_key);
+  if (!permission || permission.snapshot_id !== row.snapshot_id) return forbidden(req, env, "報告授權已失效");
   if (req.method === 'GET') return json(req, env, { report: { ...row, report: row.report_json ? JSON.parse(row.report_json) : null } });
   if (req.method !== 'POST' || !match[2]) return badRequest(req, env, '報告操作無效');
-  const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',error_code=NULL,lease_until=datetime('now','+2 minutes'),updated_at=datetime('now') WHERE id=? AND user_id=? AND status IN ('pending','failed') RETURNING id").bind(id, user.id).first();
+  const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',error_code=NULL,lease_until=datetime('now','+2 minutes'),updated_at=datetime('now') WHERE id=? AND user_id=? AND (status IN ('pending','failed') OR (status='processing' AND (lease_until IS NULL OR lease_until < datetime('now')))) RETURNING id").bind(id, user.id).first();
   if (!claim) return json(req, env, { id, status: row.status }, { status: 202 });
   try { await generate(env, { ...row, status: 'processing' }); return json(req, env, { id, status: 'completed' }); }
   catch { await env.DB.prepare("UPDATE ziwei_reports SET status='failed',error_code='GENERATION_FAILED',lease_until=NULL,updated_at=datetime('now') WHERE id=?").bind(id).run(); return json(req, env, { id, status: 'failed', error: '報告生成失敗，請稍後重試' }, { status: 502 }); }
@@ -76,14 +103,15 @@ export async function createZiweiReport(req: Request, env: Env): Promise<Respons
     await env.DB.prepare("INSERT OR IGNORE INTO orders(id,merchant_trade_no,user_id,email,item_type,item_id,item_name,amount,status) VALUES (?,?,?,?,?,?,?,?, 'complimentary')").bind(orderId, orderId.slice(0, 20), user.id, user.email, 'ziwei_admin', type, '紫微管理者免費報告', 0).run();
     const entitlementId = crypto.randomUUID();
     await env.DB.prepare('INSERT OR IGNORE INTO ziwei_entitlements(id,user_id,snapshot_id,order_id,scope,period_key) VALUES (?,?,?,?,?,?)').bind(entitlementId, user.id, snapshot.id, orderId, type, period).run();
-    grant = { id: entitlementId, snapshot_id: snapshot.id };
+    grant = await env.DB.prepare("SELECT id,snapshot_id FROM ziwei_entitlements WHERE user_id=? AND snapshot_id=? AND scope=? AND period_key=? AND status='active'").bind(user.id, snapshot.id, type, period).first<{id:string;snapshot_id:string}>();
   }
   if (!grant) return forbidden(req, env, '尚未取得此報告授權');
   const id = crypto.randomUUID();
-  await env.DB.prepare('INSERT OR IGNORE INTO ziwei_reports(id,user_id,snapshot_id,entitlement_id,report_type,period_key) VALUES (?,?,?,?,?,?)').bind(id, user.id, grant.snapshot_id, ent, type, period).run();
-  const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND report_type=? AND period_key=?').bind(user.id, type, period).first<ReportRow>();
+  await env.DB.prepare('INSERT OR IGNORE INTO ziwei_reports(id,user_id,snapshot_id,entitlement_id,report_type,period_key) VALUES (?,?,?,?,?,?)').bind(id, user.id, grant.snapshot_id, grant.id, type, period).run();
+  const row = await env.DB.prepare('SELECT * FROM ziwei_reports WHERE user_id=? AND snapshot_id=? AND report_type=? AND period_key=?').bind(user.id, grant.snapshot_id, type, period).first<ReportRow>();
   if (!row) return badRequest(req, env, '報告建立失敗');
-  const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',lease_until=datetime('now','+2 minutes') WHERE id=? AND status='pending' RETURNING id").bind(row.id).first();
+  const claim = await env.DB.prepare("UPDATE ziwei_reports SET status='processing',lease_until=datetime('now','+2 minutes') WHERE id=? AND (status IN ('pending','failed') OR (status='processing' AND (lease_until IS NULL OR lease_until < datetime('now')))) RETURNING id").bind(row.id).first();
   if (claim) { try { await generate(env, { ...row, status: 'processing' }); } catch { await env.DB.prepare("UPDATE ziwei_reports SET status='failed',error_code='GENERATION_FAILED' WHERE id=?").bind(row.id).run(); } }
-  return json(req, env, { id: row.id, status: claim ? 'completed' : row.status }, { status: 201 });
+  const current = await env.DB.prepare('SELECT status FROM ziwei_reports WHERE id=?').bind(row.id).first<{status:string}>();
+  return json(req, env, { id: row.id, status: current?.status ?? row.status }, { status: 201 });
 }

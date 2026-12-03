@@ -16,6 +16,7 @@ build/
 !.env.example
 
 # Cloudflare / Wrangler local state
+app/dist-ziwei-test/
 .wrangler/
 .wrangler-i18n-test/
 .dev.vars

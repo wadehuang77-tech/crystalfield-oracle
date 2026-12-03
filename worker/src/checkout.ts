@@ -17,7 +17,7 @@ import {
 } from './subscriptions';
 import { isTarotSubscriptionPlan } from './tarotCatalog';
 import { validateVedicCheckoutContext } from './vedicAstrology';
-import { grantZiweiOrder } from './ziweiPaid';
+import { grantZiweiOrder, ziweiPeriodError } from './ziweiPaid';
 import { generateReportsForOrder } from './ziweiReports';
 import {
   badRequest,
@@ -123,7 +123,7 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
   if (user) {
     await env.DB.prepare(
       `UPDATE orders SET status = 'cancelled', updated_at = datetime('now')
-         WHERE user_id = ? AND status = 'pending' AND item_type != 'subscription'
+         WHERE user_id = ? AND status = 'pending' AND item_type NOT IN ('subscription','ziwei')
            AND created_at < datetime('now', '-30 minutes')`
     ).bind(user.id).run().catch(() => {});
   }
@@ -137,9 +137,15 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
   if (isZiweiCheckout) {
     const snapshotId = typeof body.ziwei_snapshot_id === 'string' ? body.ziwei_snapshot_id.trim() : '';
     const periodKey = typeof body.ziwei_period_key === 'string' ? body.ziwei_period_key.trim() : '';
-    if (!snapshotId || !periodKey || !user || !await env.DB.prepare('SELECT id FROM ziwei_chart_snapshots WHERE id = ? AND user_id = ?').bind(snapshotId, user.id).first()) return badRequest(req, env, '紫微命盤快照或期間無效');
-    if (item.id === 'ziwei_full' && !/^[^|]{1,80}\|\d{4}$/.test(periodKey)) return badRequest(req, env, '紫微全套期間格式無效');
+    const snapshot = user && snapshotId ? await env.DB.prepare('SELECT chart_json FROM ziwei_chart_snapshots WHERE id=? AND user_id=?').bind(snapshotId, user.id).first<{ chart_json: string }>() : null;
+    if (!snapshot) return badRequest(req, env, "請先保存自己的基本命盤");
+    const periodError = ziweiPeriodError(item.id, periodKey, JSON.parse(snapshot.chart_json));
+    if (periodError) return badRequest(req, env, periodError);
+    const owned = await env.DB.prepare("SELECT id FROM orders WHERE user_id=? AND item_id=? AND picks_payload=? AND status IN ('paid','complimentary') LIMIT 1").bind(user!.id, item.id, JSON.stringify({ snapshot_id: snapshotId, period_key: periodKey })).first();
+    if (owned) return badRequest(req, env, "此命盤與期間已解鎖，請返回查看報告或重試，無須再次購買");
     picksPayload = JSON.stringify({ snapshot_id: snapshotId, period_key: periodKey });
+    const pending = await env.DB.prepare("SELECT id FROM orders WHERE user_id=? AND item_id=? AND picks_payload=? AND status='pending' LIMIT 1").bind(user!.id, item.id, picksPayload).first();
+    if (pending) return badRequest(req, env, "付款確認中，請先確認原訂單狀態；若未完成付款請聯絡客服，避免重複付款");
   }
   if (isVedicCheckout) {
     const chartId = typeof body.context_id === 'string' ? body.context_id.trim() : '';
@@ -162,7 +168,7 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
   // Creating another agreement could result in duplicate recurring charges.
   const recentPending = pendingMembership?.status === 'pending'
     ? { id: pendingMembership.order_id, merchant_trade_no: pendingMembership.merchant_trade_no }
-    : user
+    : user && !isZiweiCheckout
     ? await env.DB.prepare(
       `SELECT id, merchant_trade_no FROM orders
          WHERE user_id = ? AND item_id = ? AND status = 'pending'
@@ -189,11 +195,13 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
       ).bind(merchantTradeNo, orderId).run();
     }
   } else {
-    orderId = crypto.randomUUID();
+    orderId = isZiweiCheckout
+      ? 'zw-' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(user!.id + '|' + item.id + '|' + picksPayload)))).map(b => b.toString(16).padStart(2, '0')).join('')
+      : crypto.randomUUID();
     merchantTradeNo = makeMerchantTradeNo();
 
     await env.DB.prepare(
-      `INSERT INTO orders
+      `INSERT ${isZiweiCheckout ? "OR IGNORE " : ""}INTO orders
          (id, merchant_trade_no, user_id, email, item_type, item_id, item_name, amount, status, picks_payload)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
     ).bind(
@@ -209,6 +217,11 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
       item.amount,
       picksPayload,
     ).run();
+
+    if (isZiweiCheckout) {
+      const stored = await env.DB.prepare('SELECT merchant_trade_no FROM orders WHERE id=?').bind(orderId).first<{merchant_trade_no:string}>();
+      if (stored?.merchant_trade_no !== merchantTradeNo) return badRequest(req, env, '此命盤與期間已有訂單，請查看原訂單狀態，無須再次購買');
+    }
 
     if (user && isTarotSubscriptionPlan(item.id)) {
       await createPendingMembershipSubscription(env, {
@@ -302,7 +315,9 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
     locale,
     orderId,
     orderToken,
-    returnTo,
+    // A previous payment return contains an order token. Never nest that token
+    // into the next Ziwei checkout's gateway URLs.
+    returnTo: isZiweiCheckout ? '/ziwei-doushu' : returnTo,
   });
 
   const form = await buildAioCheckOutForm({
