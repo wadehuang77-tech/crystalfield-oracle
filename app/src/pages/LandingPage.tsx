@@ -43,11 +43,11 @@ const CARDS = [
   },
   {
     id: 'ziwei-doushu',
-    icon: '🪐',
+    icon: '🔮',
     title: '紫微斗數',
-    tagline: '用三層命盤看見你的生命節奏',
-    description: '輸入出生資料，探索本命、十年大運與流年的提醒。',
-    button: '開始排盤',
+    tagline: '看見人生格局，掌握命運轉折',
+    description: '從命盤探索天賦、事業、感情與人生方向',
+    button: '立即探索',
     href: '/ziwei-doushu',
     glow: 'rgba(244,114,182,0.55)',
     glowSolid: '#f472b6',
@@ -246,7 +246,7 @@ function PortalCard({ card, index, onClick, language }: { card: Card; index: num
     ? (language === 'en'
       ? { title: 'Egyptian Tenfold Meditation', tagline: 'Awaken ancient wisdom within your soul', description: 'Enter the inner temple through breath, sound, and stillness.', button: 'Enter the Inner Temple' }
       : { title: '《埃及十神冥想｜喚醒靈魂深處的古老智慧》', tagline: '走入內在神殿，聆聽古老智慧的指引', description: '以古埃及神殿意象、呼吸與聲音冥想，讓心靈慢下來。', button: '進入靈魂神殿' })
-    : card.id === 'tarot' ? copy.cards.tarot : card.id === 'numerology' ? copy.cards.numerology : copy.cards.humanDesign;
+    : card.id === 'tarot' ? copy.cards.tarot : card.id === 'numerology' ? copy.cards.numerology : card.id === 'ziwei-doushu' ? card : copy.cards.humanDesign;
   const localizedHref = getLocalizedPath(card.href, language);
   const sharedStyle: React.CSSProperties = {
     border: `1px solid ${card.borderGlow}`,
@@ -269,6 +269,7 @@ function PortalCard({ card, index, onClick, language }: { card: Card; index: num
       {index === 0 && <TarotArtwork />}
       {index === 1 && <NumerologyArtwork />}
       {index === 2 && <HumanDesignArtwork />}
+      {card.id === 'ziwei-doushu' && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(168,85,247,.22),transparent_30%),radial-gradient(circle_at_85%_15%,rgba(245,158,11,.14),transparent_25%),linear-gradient(145deg,#180b30,#090b1d_68%,#0b1028)]" aria-hidden><div className="absolute right-10 top-14 h-44 w-44 rounded-full border border-amber-300/20 opacity-70" /><div className="absolute right-[5.5rem] top-[4.5rem] h-36 w-36 rounded-full border border-violet-300/15 opacity-70" /></div>}
       {card.id === 'meditation' && <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,167,91,.28),transparent_24%),linear-gradient(145deg,#160b2b,#080b1a_65%,#071323)]" aria-hidden><div className="absolute right-10 top-12 text-8xl text-[#d8bb78]/20">𓂀</div><div className="absolute right-20 top-28 h-40 w-40 rounded-full border border-[#d8bb78]/20" /></div>}
 
       <div className="absolute inset-0 pointer-events-none" style={{
@@ -292,7 +293,7 @@ function PortalCard({ card, index, onClick, language }: { card: Card; index: num
             boxShadow: `0 0 16px ${card.glow}`,
           }}>
           <span className="text-base leading-none">{card.icon}</span>
-          <span className="text-xs text-white/60 font-medium tracking-widest uppercase">{language === 'en' ? 'Soul Tool' : '靈魂工具'}</span>
+          <span className="text-xs text-white/60 font-medium tracking-widest uppercase">{language === 'en' ? 'Soul Tool' : card.id === 'ziwei-doushu' ? '命理工具' : '靈魂工具'}</span>
           <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: card.glowSolid }} />
         </div>
 
