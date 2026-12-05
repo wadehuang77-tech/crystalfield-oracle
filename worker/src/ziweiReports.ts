@@ -19,12 +19,74 @@ export function reportText(snapshot: { chart_json: string; rules_version?: strin
   const palaces = annual?.palaces ?? decade?.palaces ?? chart.palaces;
   const layer = annual ? '流年' : limit ? '大限' : '本命';
   const focus = annual ? annual.flowPalace : limit ? limit.palace : 0;
-  const names = type === 'natal_career' ? ['命宮','官祿','財帛','遷移','田宅'] : type === 'natal_relationship' ? ['夫妻','福德','子女','交友','命宮'] : palaces.map(p => p.name);
-  const sections = names.map(name => {
+  const natal = layer === '本命';
+  const names = type === 'natal_career' ? ['命宮','遷移','官祿','財帛'] : type === 'natal_relationship' ? ['命宮','夫妻','福德','交友'] : palaces.map(p => p.name);
+  const read = (name: string, topic: string) => {
     const palace = palaces.find(p => p.name === name)!;
-    const reading = interpretation(chart, palace, layer, type === 'natal_relationship' ? '關係' : '生活規劃');
-    return { heading: palace.name + '（' + palace.branch + '）', body: [reading.focus, reading.triad, reading.reminder, reading.action].join('\n') };
-  });
+    const reading = interpretation(chart, palace, layer, topic);
+    const starText = palace.stars.length ? palace.stars.join('、') : `空宮，借對宮與三方四正參照（對宮：${palaces[(palace.index + 6) % 12].name}）`;
+    return `${palace.name}（${palace.branch}，${starText}）：${reading.focus}${reading.triad}${reading.reminder}${reading.action}`;
+  };
+  const decadeSections = limit ? (() => {
+    const anchor = palaces[limit.palace];
+    const opposite = palaces[(limit.palace + 6) % 12];
+    const wealth = palaces[(limit.palace + 4) % 12];
+    const career = palaces[(limit.palace + 8) % 12];
+    const transformations = [anchor, opposite, wealth, career]
+      .flatMap(p => p.transforms.filter(t => t.source === '大限').map(t => `${t.kind}落${p.name}（${t.star}）`));
+    const transformText = transformations.length ? transformations.join('、') : '本段大運四化依命盤資料呈現於相關宮位';
+    const decadeRead = (palace: typeof anchor, topic: string) => {
+      const reading = interpretation(chart, palace, '大限', topic);
+      const stars = palace.stars.length ? palace.stars.join('、') : `空宮，借對宮${palaces[(palace.index + 6) % 12].name}與三方四正參照`;
+      return `${palace.name}（${palace.branch}，${stars}）：${reading.focus}${reading.triad}${reading.reminder}`;
+    };
+    return [
+      { heading: '十年主軸定調', body: `${limit.label}｜大運命宮落本命${anchor.name}（${anchor.branch}）。${decadeRead(anchor, '這十年的主軸與人生階段')}` },
+      { heading: '三方四正與大運飛星四化深解', body: [decadeRead(anchor, '大運命宮與核心動力'), decadeRead(opposite, '大運對宮與外在推力'), decadeRead(wealth, '大運財帛與資源流動'), decadeRead(career, '大運官祿與行動承擔'), `大運四化：${transformText}。化忌代表需要校準的用力方式，不是固定結果。`].join('\n') },
+      { heading: '順勢策略與盲點提醒', body: `${decadeRead(wealth, '順勢配置資源')}${decadeRead(career, '盲點與壓力管理')}` },
+      { heading: '關鍵抉擇與諮詢銜接', body: `這十年的選擇會在${anchor.name}、${opposite.name}與事業／資源之間反覆拉扯。當年度或月份把其中一處放大時，值得再把具體選項、責任分配與時間點拆開檢視，才能把大運方向轉成適合你的行動方案。` },
+    ];
+  })() : null;
+  const annualSections = annual ? (() => {
+    const anchor = palaces[annual.flowPalace];
+    const opposite = palaces[(annual.flowPalace + 6) % 12];
+    const wealth = palaces[(annual.flowPalace + 4) % 12];
+    const career = palaces[(annual.flowPalace + 8) % 12];
+    const transformations = [anchor, opposite, wealth, career]
+      .flatMap(p => p.transforms.filter(t => t.source === '流年').map(t => `${t.kind}落${p.name}（${t.star}）`));
+    const transformText = transformations.length ? transformations.join('、') : '本年度四化依命盤資料呈現於相關宮位';
+    const annualRead = (palace: typeof anchor, topic: string) => {
+      const reading = interpretation(chart, palace, '流年', topic);
+      const stars = palace.stars.length ? palace.stars.join('、') : `空宮，借對宮${palaces[(palace.index + 6) % 12].name}與三方四正參照`;
+      return `${palace.name}（${palace.branch}，${stars}）：${reading.focus}${reading.triad}${reading.reminder}`;
+    };
+    const decadeNote = annual.limit?.label ? `今年承接${annual.limit.label}的大運主題` : '今年需回到本命與現行大運脈絡理解';
+    return [
+      { heading: '年度核心定調（今年的主旋律與疊宮關鍵）', body: `${annual.year} 年｜流年命宮落本命${anchor.name}（${anchor.branch}）。${decadeNote}。${annualRead(anchor, '年度主旋律與疊宮啟動')}` },
+      { heading: '三方四正與流年四化拆解（事業、財運與外在局勢）', body: [annualRead(anchor, '年度核心動力'), annualRead(opposite, '外在局勢與流動'), annualRead(wealth, '財運與資源'), annualRead(career, '事業與執行'), `流年四化：${transformText}。化忌是今年需要管理的風險與焦點，不代表注定的結果。`].join('\n') },
+      { heading: '今年「該攻」與「該守」的實戰策略', body: `該攻：把時間與資源集中在${career.name}與${wealth.name}形成的實際回路，先做能驗證成果的承諾。\n該守：對${opposite.name}帶來的外部壓力保留調整空間，涉及合約、投資或關係的重大決定，先確認成本、責任與退場條件。` },
+      { heading: '時間節點與諮詢前導銜接', body: `年度盤先指出方向與張力；真正的推進或暫停，仍要對照流月節奏、季度觸發與你的現實優先順序。若要安排轉職、合約、投資或關係里程碑，下一步應把具體選項放進月份節奏逐一比對。` },
+    ];
+  })() : null;
+  const sections = natal && (type === 'natal_career' || type === 'natal_relationship')
+    ? type === 'natal_career'
+      ? [
+          { heading: '開場與全盤總結', body: read('命宮', '你的核心性格與人生主軸') },
+          { heading: '內在底色與外在互動（命遷與核心性格畫面）', body: [read('命宮', '內在底色'), read('遷移', '外在互動')].join('\n') },
+          { heading: '做事節奏、事業與理財邏輯（三合與四化關鍵）', body: [read('官祿', '事業與行動'), read('財帛', '資源與價值變現')].join('\n') },
+          { heading: '真正對你有幫助的建議（盲點提醒與落地策略）', body: [read('命宮', '落地策略'), read('官祿', '可執行的選擇')].join('\n') },
+        ]
+      : [
+          { heading: '開場與全盤總結', body: read('命宮', '你的核心性格與關係主軸') },
+          { heading: '內在底色與外在互動（命遷與核心性格畫面）', body: [read('命宮', '內在底色'), read('交友', '外在互動')].join('\n') },
+          { heading: '做事節奏、事業與理財邏輯（三合與四化關鍵）', body: [read('夫妻', '關係互動'), read('福德', '情緒與內在需求')].join('\n') },
+          { heading: '真正對你有幫助的建議（盲點提醒與落地策略）', body: [read('夫妻', '關係策略'), read('福德', '自我照顧')].join('\n') },
+        ]
+    : annualSections ?? decadeSections ?? names.map(name => {
+        const palace = palaces.find(p => p.name === name)!;
+        const reading = interpretation(chart, palace, layer, type === 'natal_relationship' ? '關係' : '生活規劃');
+        return { heading: palace.name + '（' + palace.branch + '）', body: [reading.focus, reading.triad, reading.reminder, reading.action].join('\n') };
+      });
   if (limit || annual) sections.unshift({ heading: '所選期間盤面', body: annual ? annual.year + ' 年｜' + annual.stem + annual.branch + '｜流年命宮落本命' + palaces[focus].name + '｜對應大限：' + (annual.limit?.label ?? '尚未起大限') : limit!.label + '｜' + limit!.direction + '｜大限命宮落本命' + palaces[focus].name + '（' + palaces[focus].branch + '）｜主星：' + palaces[focus].stars.join('、') });
   return { title: type === 'natal_career' ? '事業與財富藍圖' : type === 'natal_relationship' ? '感情與親密關係' : type === 'annual' ? periodKey + ' 年度流年攻略' : periodKey + ' 十年大限深解', period_key: periodKey, rules_version: snapshot.rules_version, birth_date: chart.solarDate, sections,
     chapters: annual ? flowMonths(chart, annual.year).map(m => ({ ...m, heading: m.month + ' 月｜' + m.stem + m.branch, body: m.start + ' 至 ' + m.end + '｜本命' + m.palaceName + '｜' + m.stars.join('、') })) : [],

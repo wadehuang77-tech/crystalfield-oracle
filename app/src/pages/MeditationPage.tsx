@@ -327,12 +327,10 @@ export default function MeditationPage() {
             THE INNER TEMPLE · TENFOLD STILLNESS
           </p>
           <h1 className="mt-3 font-serif text-4xl font-semibold text-[#fff8e8] sm:text-6xl">
-            埃及金字塔和埃及古神廟冥想
+            埃及十神冥想
           </h1>
           <p className="mt-4 text-base leading-7 text-[#e9dfc9] sm:text-xl">
-            {isHighPriest
-              ? "走進古埃及神聖空間，進行一場跨越時空的靈魂深層淨化"
-              : "以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己."}
+            穿越千年神話，喚醒靈魂深處的古老力量
           </p>
           {isHighPriest && (
             <ul className="mt-5 space-y-2 text-base leading-7 text-[#d8d1c4] sm:text-lg">
