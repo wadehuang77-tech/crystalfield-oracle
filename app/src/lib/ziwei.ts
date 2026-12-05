@@ -19,7 +19,11 @@ export type ZiweiInput = { calendar: 'solar' | 'lunar'; date: string; lunarMonth
 export type Palace = { index: number; name: string; branch: string; stars: string[]; transforms: Array<{ star: string; kind: string; source: '本命' | '大限' | '流年' }> };
 export type ZiweiChart = { input: ZiweiInput; solarDate: string; lunar: { year: number; month: number; day: number; leap: boolean }; yearStem: string; yearBranch: string; lifePalace: number; bodyPalace: number; bureau: number; palaces: Palace[]; limits: Array<{ start: number; end: number; palace: number; direction: '順行' | '逆行'; label: string }>; currentYear: number };
 
-const parts = (date: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)])) as { relatedYear: number; month: number; day: number };
+const parts = (date: Date) => {
+  const values = Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
+  const monthValue = String(values.month ?? '');
+  return { relatedYear: Number(values.relatedYear), month: Number(monthValue.replace('bis', '')), day: Number(values.day), leap: monthValue.endsWith('bis') };
+}
 function lunarParts(date: Date) { return parts(date); }
 
 function lunarToSolar(year: number, month: number, day: number, leap = false): string {
@@ -27,9 +31,7 @@ function lunarToSolar(year: number, month: number, day: number, leap = false): s
   const end = new Date(Date.UTC(year + 1, 11, 31, 12));
   for (let t = start.getTime(); t <= end.getTime(); t += 86_400_000) {
     const date = new Date(t); const value = lunarParts(date);
-    const long = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
-    const isLeap = long.includes('閏');
-    if (value.relatedYear === year && value.month === month && value.day === day && isLeap === leap) return date.toISOString().slice(0, 10);
+    if (value.relatedYear === year && value.month === month && value.day === day && value.leap === leap) return date.toISOString().slice(0, 10);
   }
   throw new Error('找不到對應的農曆日期，請確認年份、月份與日期。');
 }
