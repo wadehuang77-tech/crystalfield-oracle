@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { MouseEvent } from 'react';
 import { ChevronRight, Headphones, HeartHandshake, History, MoonStar, ShieldCheck, Sparkles } from 'lucide-react';
 import { getLanguageFromPath, getLocalizedPath, translations } from '../lib/i18n';
+import { adminApi } from '../lib/api';
 
 // ─── Card definitions ────────────────────────────────────────────────────────
 const CARDS = [
@@ -122,6 +124,11 @@ const STARS = Array.from({ length: 80 }, (_, i) => ({
 
 // ─── LandingPage ─────────────────────────────────────────────────────────────
 export default function LandingPage() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    void adminApi.check().then(result => setIsAdmin(result.isAdmin)).catch(() => setIsAdmin(false));
+  }, []);
+  const visibleCards = isAdmin ? CARDS : CARDS.filter(card => card.id !== 'ziwei-doushu');
   const location = useLocation();
   const language = getLanguageFromPath(location.pathname);
   const copy = translations[language];
@@ -182,7 +189,7 @@ export default function LandingPage() {
           {/* Desktop / Tablet grid */}
           <div className="hidden md:block max-w-6xl mx-auto px-6">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {CARDS.map((card, i) => (
+              {visibleCards.map((card, i) => (
                 <PortalCard
                   key={card.id}
                   card={card}
@@ -222,7 +229,7 @@ export default function LandingPage() {
 
           {/* English mobile layout remains unchanged. */}
           {language === 'en' && <div className="space-y-6 px-6 md:hidden">
-            {CARDS.map((card, i) => <div key={card.id} className="w-full"><PortalCard card={card} index={i} language={language} /></div>)}
+            {visibleCards.map((card, i) => <div key={card.id} className="w-full"><PortalCard card={card} index={i} language={language} /></div>)}
           </div>}
 
           <div className={language === 'zh-Hant' ? 'mx-auto mt-10 hidden max-w-6xl px-6 sm:mt-14 md:block' : 'mx-auto mt-10 max-w-6xl px-6 sm:mt-14'}>
