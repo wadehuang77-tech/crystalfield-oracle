@@ -1,0 +1,9 @@
+export type ChakraLight = 'root' | 'sacral' | 'solar' | 'heart' | 'throat' | 'third_eye' | 'crown';
+export interface ChakraSpreadPosition { key: ChakraLight; label: string; focus: string; }
+export interface ChakraSpreadCard { id: string; name: string; light: ChakraLight; color: string; colorLabel: string; meaning: string; }
+export const CHAKRA_SPREAD_POSITIONS: ChakraSpreadPosition[] = [
+  { key: 'root', label: '海底輪', focus: '安全感、物質穩定、身體根基' }, { key: 'sacral', label: '臍輪', focus: '情感流動、創造力、親密界線與愉悅感' }, { key: 'solar', label: '太陽神經叢', focus: '自信、行動力、決策與自我價值' }, { key: 'heart', label: '心輪', focus: '愛與接納、情緒釋放、寬恕與人際連結' }, { key: 'throat', label: '喉輪', focus: '真實表達、清晰溝通、傾聽與界線' }, { key: 'third_eye', label: '眉心輪', focus: '直覺洞察、清晰方向、專注與思緒沉澱' }, { key: 'crown', label: '頂輪', focus: '內在寧靜、放下執念、信任與宏觀視野' },
+];
+export const CHAKRA_SPREAD_CARDS: ChakraSpreadCard[] = [
+  { id: 'root-foundation', name: '大地之根・穩固立足', light: 'root', color: '#dc2626', colorLabel: '赤紅・海底輪色光', meaning: '先安頓身體與生活節奏，再讓新的選擇有可靠的根基。' }, { id: 'sacral-flow', name: '橙潮之舞・允許流動', light: 'sacral', color: '#f97316', colorLabel: '橙橘・臍輪色光', meaning: '讓感受流動，不必壓下渴望；清楚界線能保護你的愉悅。' }, { id: 'solar-flame', name: '內在火炬・勇敢決定', light: 'solar', color: '#eab308', colorLabel: '金黃・太陽神經叢色光', meaning: '把力量收回自己手中，選一個能真正推進現況的行動。' }, { id: 'heart-gate', name: '心光之門・溫柔接納', light: 'heart', color: '#22c55e', colorLabel: '翠綠・心輪色光', meaning: '先接住自己的感受，再決定要如何付出與回應關係。' }, { id: 'throat-truth', name: '藍聲之泉・真實表達', light: 'throat', color: '#0ea5e9', colorLabel: '蔚藍・喉輪色光', meaning: '把未說出口的需要整理成清楚而溫柔的句子。' }, { id: 'third-eye-sight', name: '靛光之眼・看見方向', light: 'third_eye', color: '#4f46e5', colorLabel: '靛藍・眉心輪色光', meaning: '暫停雜訊，讓直覺與事實一起協助你辨識下一步。' }, { id: 'crown-stillness', name: '紫冠之境・安住當下', light: 'crown', color: '#9333ea', colorLabel: '紫羅蘭・頂輪色光', meaning: '放下必須立刻掌控的執念，從更寬的視角信任生命節奏。' },
+];

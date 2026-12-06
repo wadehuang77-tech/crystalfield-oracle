@@ -44,6 +44,7 @@ import ZiweiDoushuPage from './pages/ZiweiDoushuPage';
 import ZiweiPaidPlans from './components/ZiweiPaidPlans';
 import ChakraAssessment from './components/ChakraAssessment';
 import CustomBraceletPage from './pages/CustomBraceletPage';
+import SevenChakraSpread from './components/SevenChakraSpread';
 import { RouteFallback, RouteLoadErrorBoundary, lazyRoute, ssrRoutesReady } from './lib/lazyRoute';
 import { startRoutePrefetch } from './lib/routePrefetch';
 // Keep this stylesheet in the entry CSS: loading it with the lazy chunk would restyle the prerendered page after first paint.
@@ -82,6 +83,7 @@ const routeConfig = [
   { path: '/maya-calendar/reports/:id', element: <MayaCalendarPage /> },
   { path: '/', element: <LandingPage /> },
   { path: '/oracle', element: <HomePage /> },
+  { path: '/oracle/chakra', element: <SevenChakraSpread /> },
   { path: '/home', element: <Navigate to="/oracle" replace /> },
   { path: '/auth', element: <LegacyAuthRedirect /> },
   { path: '/login', element: <AuthPage /> },
