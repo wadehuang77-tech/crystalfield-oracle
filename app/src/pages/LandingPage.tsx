@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 import { ChevronRight, Headphones, HeartHandshake, History, MoonStar, ShieldCheck, Sparkles } from 'lucide-react';
 import { getLanguageFromPath, getLocalizedPath, translations } from '../lib/i18n';
 import { adminApi } from '../lib/api';
+import ChakraHomeCard from '../components/ChakraHomeCard';
 
 // ─── Card definitions ────────────────────────────────────────────────────────
 const CARDS = [
@@ -238,6 +239,7 @@ export default function LandingPage() {
           <div className={language === 'zh-Hant' ? 'mx-auto mt-7 hidden max-w-6xl px-6 md:block' : 'mx-auto mt-7 max-w-6xl px-6'}>
             <MayaEntryCard language={language} />
           </div>
+          {language === 'zh-Hant' && <ChakraHomeCard />}
         </section>
       </main>
 
