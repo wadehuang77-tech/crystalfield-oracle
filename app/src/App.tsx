@@ -54,6 +54,7 @@ const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
 const AdminSettingsPage = lazyRoute(() => import('./pages/AdminSettingsPage'), 'AdminSettingsPage');
 const AdminKpiPage = lazyRoute(() => import('./pages/AdminKpiPage'), 'AdminKpiPage');
 const GoogleFormsAdminPage = lazyRoute(() => import('./pages/GoogleFormsAdminPage'), 'GoogleFormsAdminPage');
+const AdminChakraBookingsPage = lazyRoute(() => import('./pages/AdminChakraBookingsPage'), 'default');
 const AdminMembersPage = lazyRoute(() => import('./pages/AdminMembersPage'), 'AdminMembersPage');
 const AdminVedicReviewsPage = lazyRoute(() => import('./pages/AdminVedicReviewsPage'), 'default');
 const AdminTarotSubscriptionsPage = lazyRoute(() => import('./pages/AdminTarotSubscriptionsPage'), 'default');
@@ -90,6 +91,7 @@ const routeConfig = [
   { path: '/admin/settings', element: <ProtectedRoute><AdminSettingsPage /></ProtectedRoute> },
   { path: '/admin/kpi', element: <ProtectedRoute><AdminKpiPage /></ProtectedRoute> },
   { path: '/admin/google-forms', element: <ProtectedRoute><GoogleFormsAdminPage /></ProtectedRoute> },
+  { path: '/admin/chakra-bookings', element: <ProtectedRoute><AdminChakraBookingsPage /></ProtectedRoute> },
   { path: '/admin/members', element: <ProtectedRoute><AdminMembersPage /></ProtectedRoute> },
   { path: '/admin/tarot-subscriptions', element: <ProtectedRoute><AdminTarotSubscriptionsPage /></ProtectedRoute> },
   { path: '/admin/vedic-reviews', element: <ProtectedRoute><AdminVedicReviewsPage /></ProtectedRoute> },

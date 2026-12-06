@@ -114,6 +114,7 @@ import {
 import { routeMayaApi } from './maya';
 import { routeMayaSandbox } from './mayaSandbox';
 import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, adminMeditationTracks } from './meditation';
+import { createChakraBooking, listChakraBookings } from './chakraBookings';
 const SESSION_SEC = 60 * 60 * 24 * 7;
 
 export default {
@@ -150,6 +151,7 @@ export default {
 
     try {
       if (path === '/api/meditation/tracks' && req.method === 'GET') return await meditationTracks(req, env);
+      if (path === '/api/chakra/bookings' && req.method === 'POST') return await createChakraBooking(req, env);
       if (path === '/api/meditation/entitlement' && req.method === 'GET') return await meditationEntitlement(req, env);
       if (path === '/api/meditation/playback' && req.method === 'POST') return await meditationPlayback(req, env);
       if (path.startsWith('/api/meditation/audio/') && req.method === 'GET') return await meditationAudio(req, env, decodeURIComponent(path.slice('/api/meditation/audio/'.length)));
@@ -364,6 +366,7 @@ export default {
         return await adminGetMember(req, env, decodeURIComponent(path.slice('/api/admin/members/'.length)));
       }
       if (path === '/api/admin/guest-emails'   && req.method === 'GET')  return await adminListGuestEmails(req, env);
+      if (path === '/api/admin/chakra-bookings' && req.method === 'GET') return await listChakraBookings(req, env);
       if (path === '/api/admin/orders'         && req.method === 'GET')  return await adminListOrders(req, env, url);
       if (path === '/api/admin/orders/bulk-delete' && req.method === 'POST') {
         return await adminBulkDeleteOrders(req, env);
