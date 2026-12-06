@@ -127,6 +127,7 @@ const routeConfig = [
   { path: '/meditation/high-priest', element: <div data-meditation-page><MeditationPage /></div> },
   { path: '/chakra-test', element: <ChakraAssessment /> },
   { path: '/custom-bracelet', element: <CustomBraceletPage /> },
+  { path: '/crystal-bracelet', element: <CustomBraceletPage /> },
   { path: '/vedic-astrology/what-is-vedic-astrology', element: <VedicAstrologyArticlePage slug="what-is-vedic-astrology" /> },
   { path: '/vedic-astrology/vedic-vs-western', element: <VedicAstrologyArticlePage slug="vedic-vs-western" /> },
   { path: '/vedic-astrology/rahu-ketu', element: <VedicAstrologyArticlePage slug="rahu-ketu" /> },
