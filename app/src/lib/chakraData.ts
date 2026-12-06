@@ -148,6 +148,17 @@ export const CHAKRA_QUESTIONS: ChakraQuestion[] = [
   },
 ];
 
+// 上一版的生活情境題；每位訪客會在新版與上一版之間隨機取得一題，仍維持七脈輪各一題。
+export const CHAKRA_LEGACY_PROMPTS: Partial<Record<ChakraKey, string>> = {
+  root: '最近的生活讓你感到安穩、有根、有足夠的體力嗎？',
+  sacral: '你能自然感受情緒、享受生活，也保有舒服的親密界線嗎？',
+  solar: '面對選擇與責任時，你相信自己能做出決定並採取行動嗎？',
+  heart: '你能接納自己的感受，也能在關係中給予與接受支持嗎？',
+  throat: '你能清楚說出真實想法、需求與界線，而不過度壓抑自己嗎？',
+  third_eye: '你的思緒是否清晰，能在雜訊中辨認直覺與真正重要的方向？',
+  crown: '你能留出安靜空間，感受更大的視野並放下無法控制的事嗎？',
+};
+
 export const CHAKRA_PROFILES: Record<ChakraKey, ChakraProfile> = {
   root: {
     key: 'root',

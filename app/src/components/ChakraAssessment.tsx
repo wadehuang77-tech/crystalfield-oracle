@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CHAKRA_PROFILES, CHAKRA_QUESTIONS, type ChakraKey } from '../lib/chakraData';
+import { CHAKRA_LEGACY_PROMPTS, CHAKRA_PROFILES, CHAKRA_QUESTIONS, type ChakraKey } from '../lib/chakraData';
 
 export default function ChakraAssessment() {
   const [answers, setAnswers] = useState<number[]>(Array(7).fill(0));
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
-  const question = CHAKRA_QUESTIONS[step];
-  const ranking = useMemo(() => CHAKRA_QUESTIONS.map((q, i) => ({ ...q, score: answers[i] })).sort((a, b) => b.score - a.score), [answers]);
+  const [questions] = useState(() => CHAKRA_QUESTIONS.map(question => Math.random() < 0.5 && CHAKRA_LEGACY_PROMPTS[question.chakra]
+    ? { ...question, question: CHAKRA_LEGACY_PROMPTS[question.chakra] as string, subtitle: `${question.subtitle}（經典題）` }
+    : question));
+  const question = questions[step];
+  const ranking = useMemo(() => questions.map((q, i) => ({ ...q, score: answers[i] })).sort((a, b) => b.score - a.score), [answers, questions]);
   const profile = ranking[0] ? CHAKRA_PROFILES[ranking[0].chakra as ChakraKey] : undefined;
   const recipe = profile?.recipe;
   const choose = (score: number) => setAnswers(previous => previous.map((value, i) => i === step ? score : value));
