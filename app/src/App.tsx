@@ -42,6 +42,7 @@ import { ReviewHomeSection } from './components/ReviewHomeSection';
 import MeditationPage from './pages/MeditationPage';
 import ZiweiDoushuPage from './pages/ZiweiDoushuPage';
 import ZiweiPaidPlans from './components/ZiweiPaidPlans';
+import ChakraAssessment from './components/ChakraAssessment';
 import { RouteFallback, RouteLoadErrorBoundary, lazyRoute, ssrRoutesReady } from './lib/lazyRoute';
 import { startRoutePrefetch } from './lib/routePrefetch';
 // Keep this stylesheet in the entry CSS: loading it with the lazy chunk would restyle the prerendered page after first paint.
@@ -123,6 +124,7 @@ const routeConfig = [
   { path: '/ziwei-doushu', element: <><ZiweiDoushuPage /><ZiweiPaidPlans /></> },
   { path: '/meditation', element: <div data-meditation-page><MeditationPage /></div> },
   { path: '/meditation/high-priest', element: <div data-meditation-page><MeditationPage /></div> },
+  { path: '/chakra-test', element: <ChakraAssessment /> },
   { path: '/vedic-astrology/what-is-vedic-astrology', element: <VedicAstrologyArticlePage slug="what-is-vedic-astrology" /> },
   { path: '/vedic-astrology/vedic-vs-western', element: <VedicAstrologyArticlePage slug="vedic-vs-western" /> },
   { path: '/vedic-astrology/rahu-ketu', element: <VedicAstrologyArticlePage slug="rahu-ketu" /> },
