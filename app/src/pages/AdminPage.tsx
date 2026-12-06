@@ -392,6 +392,13 @@ export function AdminPage() {
                 訂單
                 <span className="text-xs text-blue-400/80 font-mono ml-1">{ordersSummary.paid_count}</span>
               </button>
+              <Link
+                to="/admin/chakra-bookings"
+                className="flex items-center gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm transition-colors border-b-2 border-transparent text-blue-300/60 hover:text-blue-100 whitespace-nowrap"
+              >
+                <Calendar className="w-4 h-4" strokeWidth={1.4} />
+                預約
+              </Link>
             </div>
           </div>
 
