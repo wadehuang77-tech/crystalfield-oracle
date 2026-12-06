@@ -65,6 +65,7 @@ export function GoogleSignInButton({
   const onCredentialRef = useRef(onCredential);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState('');
+  const [googleReady, setGoogleReady] = useState(false);
 
   useEffect(() => {
     onCredentialRef.current = onCredential;
@@ -102,6 +103,7 @@ export function GoogleSignInButton({
         });
 
         buttonRef.current.replaceChildren();
+        setGoogleReady(true);
         const width = Math.min(360, Math.max(240, buttonRef.current.clientWidth || 320));
         window.google.accounts.id.renderButton(buttonRef.current, {
           type: 'standard',
@@ -135,6 +137,7 @@ export function GoogleSignInButton({
         <span className="text-xs text-blue-200/55">{isEnglish ? 'or' : '或'}</span>
         <span className="h-px flex-1 bg-blue-500/20" />
       </div>}
+      {!googleReady && !busy && <button type="button" onClick={() => window.location.reload()} className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">使用 Google 帳號登入</button>}
       <div className="relative flex min-h-11 items-center justify-center">
         <div ref={buttonRef} className="w-full max-w-[360px]" />
         {busy && (
