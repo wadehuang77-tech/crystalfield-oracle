@@ -148,14 +148,14 @@ const COLOR_STYLES = {
   },
 } as const;
 
-const ADVANCED_DECKS: Array<{ id: OracleDeckId; name: string; path: string }> = [
-  { id: 'tarot', name: '偉特塔羅', path: '/tarot' },
-  { id: 'lightworker', name: '光行者神諭', path: '/lightworker' },
-  { id: 'unicorns', name: '獨角獸塔羅', path: '/unicorns' },
-  { id: 'dragons', name: '龍族塔羅', path: '/dragons' },
-  { id: 'egyptian_gods', name: '埃及神諭', path: '/egyptian-gods' },
-  { id: 'work_your_light', name: 'Lightworker 光之訊息', path: '/work-your-light' },
-  { id: 'osho', name: '奧修禪卡', path: '/osho' },
+const ADVANCED_DECKS: Array<{ id: OracleDeckId; name: string; subtitle: string; path: string }> = [
+  { id: 'tarot', name: '偉特塔羅', subtitle: '經典四大元素與大牌指引，釐清現況與轉折', path: '/tarot' },
+  { id: 'lightworker', name: '光行者神諭', subtitle: '溫柔高頻訊息，陪伴內在覺察與光體對齊', path: '/lightworker' },
+  { id: 'unicorns', name: '獨角獸塔羅', subtitle: '純淨溫和的療癒視角，安撫情緒與心靈指引', path: '/unicorns' },
+  { id: 'dragons', name: '龍族塔羅', subtitle: '深沉守護與原始力量，看清課題與突破卡點', path: '/dragons' },
+  { id: 'egyptian_gods', name: '埃及神諭', subtitle: '古老神聖象徵與智慧啟示，映照深層抉擇', path: '/egyptian-gods' },
+  { id: 'work_your_light', name: 'Lightworker 光之訊息', subtitle: '喚醒內在光芒與使命感，給予清晰行動提醒', path: '/work-your-light' },
+  { id: 'osho', name: '奧修禪卡', subtitle: '直指內在心理與情緒盲點，看穿表象執著', path: '/osho' },
 ];
 
 function HomePage() {
@@ -351,7 +351,7 @@ function HomePage() {
                 data-deck-name={language === 'en' ? translations.en.oraclePage.deckNames[index] : deck.name}
                 className="oracle-deck-theme"
               >
-                {language === 'en' ? translations.en.oraclePage.deckNames[index] : deck.name}
+                <span className="oracle-deck-copy"><strong>{language === 'en' ? translations.en.oraclePage.deckNames[index] : deck.name}</strong><small>{deck.subtitle}</small></span><span className="oracle-deck-arrow" aria-hidden="true">→</span>
               </Link>
             ))}
           </div>

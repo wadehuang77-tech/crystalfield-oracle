@@ -18,5 +18,10 @@
   outline: 3px solid var(--deck-main); outline-offset: 4px;
   box-shadow: 0 0 0 7px white;
 }
-a.oracle-deck-theme { display: flex; align-items: center; justify-content: center; min-height: 146px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
+a.oracle-deck-theme { display: flex; align-items: center; justify-content: space-between; min-height: 146px; text-align: left; text-decoration: none; }
+.oracle-deck-copy { display: grid; gap: 8px; min-width: 0; }
+.oracle-deck-copy strong { font-size: 22px; line-height: 1.25; }
+.oracle-deck-copy small { color: #d9d0e8; font-size: 14px; font-weight: 400; line-height: 1.6; }
+.oracle-deck-arrow { color: #f5d58a; font-size: 28px; margin-left: 16px; transition: transform 160ms ease; }
+.oracle-deck-theme:hover .oracle-deck-arrow { transform: translateX(5px); }
 @media (prefers-reduced-motion: reduce) { .oracle-deck-theme { transition: none; } }
