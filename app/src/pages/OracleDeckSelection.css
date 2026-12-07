@@ -1,19 +1,20 @@
 .oracle-deck-selection { max-width: 1152px; }
 .oracle-deck-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-.oracle-deck-theme[data-deck-id="tarot"] { --deck-main: #7C3AED; --deck-bg: #F5F3FF; }
-.oracle-deck-theme[data-deck-id="lightworker"] { --deck-main: #2563EB; --deck-bg: #EFF6FF; }
-.oracle-deck-theme[data-deck-id="unicorns"] { --deck-main: #0F766E; --deck-bg: #F0FDFA; }
-.oracle-deck-theme[data-deck-id="dragons"] { --deck-main: #BE185D; --deck-bg: #FFF1F2; }
-.oracle-deck-theme[data-deck-id="egyptian_gods"] { --deck-main: #92400E; --deck-bg: #FFFBEB; }
-.oracle-deck-theme[data-deck-id="work_your_light"] { --deck-main: #4338CA; --deck-bg: #EEF2FF; }
-.oracle-deck-theme[data-deck-id="osho"] { --deck-main: #047857; --deck-bg: #ECFDF5; }
+.oracle-deck-theme[data-deck-id="tarot"] { --deck-main: #A855F7; --deck-bg: #21143d; }
+.oracle-deck-theme[data-deck-id="lightworker"] { --deck-main: #38BDF8; --deck-bg: #13264b; }
+.oracle-deck-theme[data-deck-id="unicorns"] { --deck-main: #2DD4BF; --deck-bg: #123b3e; }
+.oracle-deck-theme[data-deck-id="dragons"] { --deck-main: #FB7185; --deck-bg: #421b32; }
+.oracle-deck-theme[data-deck-id="egyptian_gods"] { --deck-main: #FBBF24; --deck-bg: #402615; }
+.oracle-deck-theme[data-deck-id="work_your_light"] { --deck-main: #818CF8; --deck-bg: #241d4d; }
+.oracle-deck-theme[data-deck-id="osho"] { --deck-main: #34D399; --deck-bg: #123b31; }
 .oracle-deck-theme {
-  color: #f8f4ff; background: linear-gradient(145deg, #211633, #10172d);
+  color: #f8fafc; background: radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--deck-main) 28%, transparent), transparent 58%), linear-gradient(135deg, var(--deck-bg), #11162d 88%);
   border: 1px solid color-mix(in srgb, var(--deck-main) 65%, white 10%); border-top: 5px solid var(--deck-main);
   border-radius: 18px; padding: 24px 28px; min-width: 0; min-height: 146px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), inset 0 0 28px color-mix(in srgb, var(--deck-main) 10%, transparent);
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
-.oracle-deck-theme:hover { box-shadow: 0 0 0 1px var(--deck-main), 0 8px 24px #0003; }
+.oracle-deck-theme:hover { box-shadow: 0 0 0 1px var(--deck-main), 0 10px 28px color-mix(in srgb, var(--deck-main) 30%, transparent), inset 0 1px 0 rgb(255 255 255 / 22%); transform: translateY(-2px); }
 .oracle-deck-theme:focus-visible, .oracle-deck-theme a:focus-visible {
   outline: 3px solid var(--deck-main); outline-offset: 4px;
   box-shadow: 0 0 0 7px white;
@@ -21,7 +22,7 @@
 a.oracle-deck-theme { display: flex; align-items: center; justify-content: space-between; min-height: 146px; text-align: left; text-decoration: none; }
 .oracle-deck-copy { display: grid; gap: 8px; min-width: 0; }
 .oracle-deck-copy strong { font-size: 22px; line-height: 1.25; }
-.oracle-deck-copy small { color: #d9d0e8; font-size: 14px; font-weight: 400; line-height: 1.6; }
-.oracle-deck-arrow { color: #f5d58a; font-size: 28px; margin-left: 16px; transition: transform 160ms ease; }
-.oracle-deck-theme:hover .oracle-deck-arrow { transform: translateX(5px); }
+.oracle-deck-copy small { color: #e2e8f0; font-size: 14px; font-weight: 400; line-height: 1.6; }
+.oracle-deck-arrow { display: grid; place-items: center; width: 38px; height: 38px; color: #fff7d6; background: color-mix(in srgb, var(--deck-main) 26%, transparent); border: 1px solid color-mix(in srgb, var(--deck-main) 70%, white 15%); border-radius: 999px; box-shadow: 0 0 16px color-mix(in srgb, var(--deck-main) 42%, transparent); font-size: 22px; margin-left: 16px; transition: transform 160ms ease, box-shadow 160ms ease; }
+.oracle-deck-theme:hover .oracle-deck-arrow { transform: translateX(5px); box-shadow: 0 0 22px color-mix(in srgb, var(--deck-main) 65%, transparent); }
 @media (prefers-reduced-motion: reduce) { .oracle-deck-theme { transition: none; } }
