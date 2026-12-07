@@ -360,6 +360,7 @@ function HomePage() {
         <Link to="/oracle/chakra" className="mt-6 block w-full max-w-3xl rounded-3xl border border-violet-300/25 bg-gradient-to-br from-[#1b1232] to-[#0d162a] p-6 text-left shadow-[0_16px_50px_rgba(91,33,182,.2)] transition hover:border-amber-200/60">
           <p className="text-xs tracking-[.25em] text-amber-200/75">七脈輪色光・依序抽牌</p><h2 className="mt-2 text-2xl font-serif text-amber-50">脈輪塔羅</h2><p className="mt-2 leading-7 text-violet-100/75">七張脈輪牌陣，觀察位置脈輪與抽到色光的同頻共振與跨脈輪疊加。</p><span className="mt-4 inline-block rounded-full bg-gradient-to-r from-violet-500 to-amber-400 px-5 py-3 font-semibold">開始脈輪牌陣 →</span>
         </Link>
+        <Link to="/oracle/energies" className="mt-6 block w-full max-w-3xl rounded-3xl border border-amber-200/25 bg-gradient-to-br from-[#211533] to-[#11182b] p-6 text-left transition hover:border-amber-200/60"><p className="text-xs tracking-[.25em] text-amber-200/75">49 張完整牌庫・純文字牌卡</p><h2 className="mt-2 text-2xl font-serif text-amber-50">脈輪神諭卡・七脈輪全身掃描</h2><p className="mt-2 leading-7 text-violet-100/75">一次洗牌抽出七張，從海底輪到頂輪閱讀全身能量流動。</p><span className="mt-4 inline-block rounded-full bg-gradient-to-r from-violet-500 to-amber-400 px-5 py-3 font-semibold">開始七脈輪掃描 →</span></Link>
 
         <section className="mt-12 w-full max-w-5xl space-y-10 text-blue-100/85">
           <div>
