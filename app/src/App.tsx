@@ -44,7 +44,6 @@ import ZiweiDoushuPage from './pages/ZiweiDoushuPage';
 import ZiweiPaidPlans from './components/ZiweiPaidPlans';
 import ChakraAssessment from './components/ChakraAssessment';
 import CustomBraceletPage from './pages/CustomBraceletPage';
-import SevenChakraSpread from './components/SevenChakraSpread';
 import SevenEnergiesSpread from './components/SevenEnergiesSpread';
 import { RouteFallback, RouteLoadErrorBoundary, lazyRoute, ssrRoutesReady } from './lib/lazyRoute';
 import { startRoutePrefetch } from './lib/routePrefetch';
@@ -84,7 +83,6 @@ const routeConfig = [
   { path: '/maya-calendar/reports/:id', element: <MayaCalendarPage /> },
   { path: '/', element: <LandingPage /> },
   { path: '/oracle', element: <HomePage /> },
-  { path: '/oracle/chakra', element: <SevenChakraSpread /> },
   { path: '/oracle/energies', element: <SevenEnergiesSpread /> },
   { path: '/home', element: <Navigate to="/oracle" replace /> },
   { path: '/auth', element: <LegacyAuthRedirect /> },
