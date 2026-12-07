@@ -10,7 +10,7 @@
 .oracle-deck-theme {
   color: #f8f4ff; background: linear-gradient(145deg, #211633, #10172d);
   border: 1px solid color-mix(in srgb, var(--deck-main) 65%, white 10%); border-top: 5px solid var(--deck-main);
-  border-radius: 18px; padding: 18px 20px; min-width: 0; min-height: 92px;
+  border-radius: 18px; padding: 24px 28px; min-width: 0; min-height: 146px;
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
 .oracle-deck-theme:hover { box-shadow: 0 0 0 1px var(--deck-main), 0 8px 24px #0003; }
@@ -18,7 +18,5 @@
   outline: 3px solid var(--deck-main); outline-offset: 4px;
   box-shadow: 0 0 0 7px white;
 }
-a.oracle-deck-theme { display: flex; align-items: center; justify-content: center; min-height: 92px; text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
-@media (min-width: 640px) { .oracle-deck-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (min-width: 768px) { .oracle-deck-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+a.oracle-deck-theme { display: flex; align-items: center; justify-content: center; min-height: 146px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .oracle-deck-theme { transition: none; } }
