@@ -6,6 +6,7 @@ import {
   getSpreadDef,
   listDecks,
   unlockSingleCard,
+  freeUnlockEnergyScan,
 } from './cards';
 import { computeEcpayCheckMac, SPREAD_CATALOG } from './ecpay';
 import { verifiedAnnualPayment } from './vedicAnnualPayment';
@@ -331,6 +332,7 @@ export default {
       if (path === '/api/oracle/free-reading-complete' && req.method === 'POST') {
         return json(req, env, { error: '免費次數會在登入後的塔羅占卜流程中自動計算', code: 'TAROT_FREE_QUOTA_RETIRED' }, { status: 410 });
       }
+      if (path === '/api/cards/free-unlock-energy-scan' && req.method === 'POST') return await freeUnlockEnergyScan(req, env);
 
       if (path.startsWith('/api/button-links/') && req.method === 'GET') {
         return await getPublicButtonLink(

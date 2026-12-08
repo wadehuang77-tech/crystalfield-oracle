@@ -1,0 +1,136 @@
+{
+  "checked_at": "2026-12-03T01:20:14.789Z",
+  "origin": "https://crystalfield-ziwei-sandbox.wadehuang77.workers.dev",
+  "database": "crystalfield-ziwei-sandbox-customer",
+  "test_user": "4079a29d-0202-45ed-b0ed-11a68c13e045",
+  "non_admin": true,
+  "source": "Actual ECPay stage credit-card checkout and external HTTPS callbacks; no manual unlocks",
+  "orders": [
+    {
+      "product": "ziwei_natal",
+      "order_id": "zw-5aef5ae8c63cba448ee30230dca122a462480de65fa756830e944cb2758486d4",
+      "trade_no": "20261203011227ETHDFW",
+      "snapshot": "e2149d9d-efec-4cd6-904d-4ecc6c12cd00",
+      "period": "natal",
+      "paid_at": "2026-12-03T01:13:39.607Z",
+      "callback": [
+        {
+          "validated": 1,
+          "result": "1|OK",
+          "received_at": "2026-12-03 01:13:39",
+          "processed_at": "2026-12-03 01:13:40"
+        }
+      ],
+      "reports": [
+        {
+          "id": "63ee7922-74b6-4725-b947-0926a2e8457e",
+          "report_type": "natal_career",
+          "period_key": "natal",
+          "status": "completed"
+        },
+        {
+          "id": "e7422638-8ef2-497a-8c33-600e53b30c33",
+          "report_type": "natal_relationship",
+          "period_key": "natal",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "product": "ziwei_decade",
+      "order_id": "zw-e70d9c3e17150f1a18b88a8530389fa752a79fd685b667bd4e72fa943f8560df",
+      "trade_no": "20261203011619R4TE8G",
+      "snapshot": "b5e33912-389a-4bd1-b4e5-3927b534f275",
+      "period": "45–54 歲",
+      "paid_at": "2026-12-03T01:16:52.018Z",
+      "callback": [
+        {
+          "validated": 1,
+          "result": "1|OK",
+          "received_at": "2026-12-03 01:16:51",
+          "processed_at": "2026-12-03 01:16:52"
+        }
+      ],
+      "reports": [
+        {
+          "id": "7b4d7a82-ee84-452e-bbef-a63932ae651e",
+          "report_type": "decade",
+          "period_key": "45–54 歲",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "product": "ziwei_annual",
+      "order_id": "zw-b9ec9b0a4bd488758734e10381186e1f3aae8f43a40ff809b67c65a89552c790",
+      "trade_no": "202612030117228R2UUD",
+      "snapshot": "b5e33912-389a-4bd1-b4e5-3927b534f275",
+      "period": "2027",
+      "paid_at": "2026-12-03T01:17:56.481Z",
+      "callback": [
+        {
+          "validated": 1,
+          "result": "1|OK",
+          "received_at": "2026-12-03 01:17:36",
+          "processed_at": "2026-12-03 01:17:57"
+        }
+      ],
+      "reports": [
+        {
+          "id": "8194fc47-91d6-4390-aeae-221c0fac944c",
+          "report_type": "annual",
+          "period_key": "2027",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "product": "ziwei_full",
+      "order_id": "zw-e66339f5042a49ca3b26609d96c7d2a8bebff8c5ae75d7396a3a2a4b08e7edd0",
+      "trade_no": "2026120301181856VFCQ",
+      "snapshot": "f20aba2c-7aa9-402d-9406-d9c218a45dc1",
+      "period": "55–64 歲|2027",
+      "paid_at": "2026-12-03T01:18:32.927Z",
+      "callback": [
+        {
+          "validated": 1,
+          "result": "1|OK",
+          "received_at": "2026-12-03 01:18:32",
+          "processed_at": "2026-12-03 01:18:34"
+        }
+      ],
+      "reports": [
+        {
+          "id": "9407fbbf-ae48-4951-9c89-98337d642695",
+          "report_type": "annual",
+          "period_key": "2027",
+          "status": "completed"
+        },
+        {
+          "id": "e1071f60-8a4e-4ed8-b34e-2d8257e38cff",
+          "report_type": "decade",
+          "period_key": "55–64 歲",
+          "status": "completed"
+        },
+        {
+          "id": "85037585-64f5-49ef-bc40-6df9f377622d",
+          "report_type": "natal_career",
+          "period_key": "natal",
+          "status": "completed"
+        },
+        {
+          "id": "8f5506f7-64e4-4d5d-888f-ad75dd38b6c7",
+          "report_type": "natal_relationship",
+          "period_key": "natal",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "replay": {
+    "product": "ziwei_annual",
+    "source": "original verified ECPay Sandbox callback",
+    "result": "1|OK",
+    "unchanged_entitlements_reports_and_updated_at": true
+  }
+}

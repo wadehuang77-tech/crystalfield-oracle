@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "crystalfield-ziwei-sandbox",
+  "main": "src/ziweiTestEntry.ts",
+  "compatibility_date": "2026-04-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "9c7e7a59a9512d771d6e322c6927859b",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [],
+  "assets": {"directory": "../app/dist-ziwei-test", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true},
+  "vars": {
+    "ENV": "dev",
+    "ECPAY_ENV": "stage",
+    "ECPAY_MERCHANT_ID": "3002607",
+    "ALLOWED_ORIGINS": "https://crystalfield-ziwei-sandbox.wadehuang77.workers.dev",
+    "ZIWEI_TEST_CHECKOUT_ENABLED": "1"
+  },
+  "d1_databases": [{"binding": "DB", "database_name": "crystalfield-ziwei-sandbox-customer", "database_id": "47cce762-340c-4ce4-8f8e-df185f3c78fb", "remote": false}]
+}

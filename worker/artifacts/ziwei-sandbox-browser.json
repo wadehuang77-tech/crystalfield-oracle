@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-03T01:20:38.239Z",
+  "member_login": "normal signup/signin, non-admin",
+  "visible_report_count": 8,
+  "full_bundle_section_count": 48,
+  "refresh_preserves_report_ids": true,
+  "refresh_preserves_open_contents": true,
+  "annual_delayed_return": {
+    "observed_at": "2026-12-03T01:17:37.461Z",
+    "status": "pending",
+    "visible": "確認付款中",
+    "resumed_at": "2026-12-03T01:18:03.540Z"
+  },
+  "source": "deployed test frontend with live ECPay Sandbox, no API mocks"
+}

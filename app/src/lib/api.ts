@@ -506,6 +506,10 @@ export const tarotEntitlementApi = {
   ),
 };
 
+export const chakraEnergyApi = {
+  draw: (reading_id: string) => req<{ reading_id: string; reading_access: 'partial' | 'full'; free_readings_remaining: number; entitlement_status: string }>('/api/cards/free-unlock-energy-scan', { method: 'POST', body: { reading_id } }),
+};
+
 export interface VedicChartData {
   presentation?: {
     ascendantLongitude: number;

@@ -582,6 +582,14 @@ export async function oracleFreeReadingStatus(req: Request, env: Env): Promise<R
   });
 }
 
+export async function freeUnlockEnergyScan(req: Request, env: Env): Promise<Response> {
+  const body = await readBody<{ reading_id?: string }>(req);
+  if (!body.reading_id || body.reading_id.length > 100) return badRequest(req, env, 'reading_id required');
+  const access = await authorizeTarotReading(req, env, 'tarot_celtic', body.reading_id);
+  if (!access.allowed) return tarotReadingDenied(req, env, access);
+  return json(req, env, { reading_id: body.reading_id, reading_access: access.guest ? 'partial' : 'full', free_readings_remaining: access.entitlement.free_readings_remaining, entitlement_status: access.source === 'free' ? 'free_available' : access.entitlement.status });
+}
+
 export async function startOracleFreeReading(req: Request, env: Env): Promise<Response> {
   const body = await readBody<{ spread_id: string }>(req);
   if (!body.spread_id || !TAROT_SPREADS[body.spread_id]) return badRequest(req, env, 'spread_id invalid');
