@@ -750,6 +750,13 @@ export default function ReportPage({
 
         <EgyptianMeditationRecommendation language={language === 'en' ? 'en' : 'zh-Hant'} />
 
+        <a
+          href="/chakra-test?booking=1"
+          className="mt-6 flex items-center justify-center rounded-2xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-4 text-center font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5 hover:shadow-amber-400/30"
+        >
+          韋德老師光體淨化 →
+        </a>
+
         {/* ── Footer actions ── */}
         <div className="flex justify-center gap-3 flex-wrap">
           <button

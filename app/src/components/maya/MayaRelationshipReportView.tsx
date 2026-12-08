@@ -82,5 +82,6 @@ export default function MayaRelationshipReportView({ report }: { report: Relatio
         <ol>{s.actionSteps.map((v, i) => <li key={i}>{v}</li>)}</ol><ul>{s.reflectionQuestions.map((v, i) => <li key={i}>{v}</li>)}</ul>
       </section>)}
     </section>
+    <a href="/chakra-test?booking=1" className="mt-8 flex items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-3 font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5">韋德老師光體淨化 →</a>
   </div>;
 }

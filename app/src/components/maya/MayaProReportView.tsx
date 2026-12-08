@@ -41,5 +41,6 @@ export default function MayaProReportView({ report }: { report: MayaProReport })
         </div>
       </details>)}
     </section>
+    <a href="/chakra-test?booking=1" className="mt-8 flex items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-3 font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5">韋德老師光體淨化 →</a>
   </div>;
 }

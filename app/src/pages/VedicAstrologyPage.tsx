@@ -589,7 +589,10 @@ export function FreeResults({ chart, language, basicResults, signedIn = false, o
         </div>
 
       </div>}
-      {result && <EgyptianMeditationRecommendation language={language} />}
+      {result && <>
+        <EgyptianMeditationRecommendation language={language} />
+        <a href="/chakra-test?booking=1" className="mx-auto mt-6 flex max-w-5xl items-center justify-center rounded-2xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-4 text-center font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5 hover:shadow-amber-400/30">韋德老師光體淨化 →</a>
+      </>}
     </section>
   );
 }
@@ -665,6 +668,7 @@ function PaidReport({ report, orderId, orderToken, language }: { report: VedicRe
       {section.evidence.length ? <EvidenceDetails evidence={section.evidence} language={language} /> : null}
     </article>)}</div>
     {report.closing && <p className="mx-auto mt-10 max-w-3xl border-t border-amber-200/15 pt-7 text-center leading-8 text-amber-50/65">{report.closing}</p>}
+    <a href="/chakra-test?booking=1" className="mx-auto mt-8 flex max-w-3xl items-center justify-center rounded-2xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-4 text-center font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5 hover:shadow-amber-400/30">韋德老師光體淨化 →</a>
     <VedicReviewForm orderId={orderId} orderToken={orderToken} language={language} />
   </section>;
 }

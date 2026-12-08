@@ -12,5 +12,6 @@ export default function MayaKinBasicReading({ kin }: { kin: number }) {
     <p className="mt-2 max-w-prose text-base leading-8 text-slate-100">{reading.summary}</p>
     <p className="mt-4 text-sm leading-6 text-slate-300">字數統計：{reading.characterCount} 字（總結正文，不含標點與空白；規範 120～150 字）</p>
     <p className="mt-2 text-sm leading-6 text-slate-300">以 Dreamspell 圖騰與音調作為自我探索提示，不代表固定人格或必然命運。</p>
+    <a href="/chakra-test?booking=1" className="mt-5 flex items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-3 font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5">韋德老師光體淨化 →</a>
   </section>;
 }

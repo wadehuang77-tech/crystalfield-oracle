@@ -51,6 +51,7 @@ export default function VedicAnnualReportPanel({preview,language,config}:{previe
     })}</ul></details>
    </article>)}
   </div>}
+  {complete&&state?.report&&<a href="/chakra-test?booking=1" className="mt-8 flex items-center justify-center rounded-2xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-4 text-center font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5 hover:shadow-amber-400/30">韋德老師光體淨化 →</a>}
   {state?.authorized&&<details><summary className="cursor-pointer text-amber-100">{t('查看全年行運收集資料','View annual transit collection')}</summary><VedicAnnualTransits key={`${stage}:${refresh}`} caseId={preview.id} language={language} enabled={!!config?.transitEnabled&&!working}/></details>}
  </section>;
 }

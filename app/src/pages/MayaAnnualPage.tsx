@@ -110,6 +110,7 @@ export default function MayaAnnualPage(){
       {report.error&&<p role="alert" className="mt-4 text-amber-200">{annualError(report.error,en)}</p>}
       {report.status==='failed'&&<button className={`${button} mt-4`} onClick={()=>setRetry(n=>n+1)}>{t('重試，不需再次付款','Retry without paying again')}</button>}
       {report.sections?.map((s,i)=><article className="mt-8 border-t border-slate-600 pt-6" key={i}><h3 className="text-xl font-semibold text-cyan-200">{s.heading}</h3><p className="mt-4 max-w-prose whitespace-pre-line leading-8">{s.body}</p></article>)}
+      <a href="/chakra-test?booking=1" className="mt-8 flex items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-3 font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5">韋德老師光體淨化 →</a>
     </section>}
     {user&&!!orders.length&&<section className={panel}><h2 className="text-2xl font-semibold">{t('我的流年訂單與報告','My birthday-year orders and reports')}</h2><ul className="mt-4 space-y-3">{orders.map(o=><li key={o.orderId}><Link className="break-words text-cyan-200 underline" to={`${location.pathname}?maya_order=${encodeURIComponent(o.orderId)}`}>{o.snapshot.birthDate} · {o.snapshot.start} — {o.snapshot.end} · {({complimentary:t('管理員免費','Admin complimentary'),paid:t('已付款','Paid'),pending:t('待付款','Pending'),failed:t('付款未完成','Payment failed'),refunded:t('已退款','Refunded'),revoked:t('已撤權','Revoked')} as Record<string,string>)[o.status]??o.status}</Link></li>)}</ul></section>}
   </main>;

@@ -102,7 +102,7 @@ export function ResonanceCTA({ language = 'zh-Hant' }: { language?: 'zh-Hant' | 
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+        <div className="grid gap-4 max-w-4xl mx-auto md:grid-cols-3">
           <button
             onClick={() => setShowQR(true)}
             className="group relative overflow-hidden bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-500 hover:to-blue-500 rounded-xl p-6 transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-2xl text-left w-full"
@@ -120,6 +120,19 @@ export function ResonanceCTA({ language = 'zh-Hant' }: { language?: 'zh-Hant' | 
               </div>
             </div>
           </button>
+
+          <a
+            href="/chakra-test?booking=1"
+            className="group relative overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 p-6 text-left shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-2xl"
+          >
+            <div className="relative flex items-center gap-3">
+              <Sparkles className="h-8 w-8 flex-shrink-0 text-amber-100" />
+              <div>
+                <h4 className="mb-1 text-lg font-bold text-amber-50 sm:text-xl">韋德老師光體淨化</h4>
+                <p className="text-xs text-amber-100 sm:text-sm">預約脈輪能量調頻療癒</p>
+              </div>
+            </div>
+          </a>
 
           {contactUrl ? (
             <a

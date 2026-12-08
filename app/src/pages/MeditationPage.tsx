@@ -527,6 +527,9 @@ export default function MeditationPage() {
                 <li>高階水晶治療師／能量場與脈輪調頻專家</li>
                 <li>專注於 AI 時代下的身心靈整合與心靈成長推廣</li>
               </ul>
+              <a href="/chakra-test?booking=1" className="mt-5 inline-flex items-center rounded-xl bg-gradient-to-r from-violet-600 to-amber-500 px-5 py-3 font-semibold text-amber-50 shadow-lg transition hover:-translate-y-0.5 hover:shadow-amber-400/30">
+                韋德老師光體淨化 →
+              </a>
             </div>
           </div>
           <div
