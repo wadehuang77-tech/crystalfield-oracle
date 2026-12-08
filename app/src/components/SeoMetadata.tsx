@@ -8,6 +8,7 @@ import humanDesignArticles from '../data/human-design/articles.json';
 import vedicArticles from '../data/vedic-astrology/articles.json';
 import vedicLandingContent from '../data/vedic-astrology/landing.json';
 import { mayaMemberSeo, mayaSeoContent, mayaSeoStructuredData } from '../lib/mayaSeo';
+import { chakraSeo, chakraStructuredData } from '../lib/chakraSeo';
 
 export type SeoConfig = {
   title: string;
@@ -127,6 +128,7 @@ const BASE_PUBLIC_SEO: Record<string, SeoConfig> = {
     h1: '埃及金字塔及古埃及神廟冥想',
     intro: '走進古埃及神聖空間，進行一場跨越時空的靈魂深層淨化。',
   },
+  '/chakra-test': chakraSeo,
 };
 
 const HUMAN_DESIGN_ARTICLE_SEO: Record<string, SeoConfig> = Object.fromEntries(
@@ -280,6 +282,7 @@ function setJsonLd(data: unknown) {
 }
 
 function buildStructuredData(pathname: string, seo: SeoConfig, language: 'zh-Hant' | 'en') {
+  if (language !== 'en' && pathname === '/chakra-test') return chakraStructuredData();
   if (language !== 'en' && pathname === '/numerology') return numerologyStructuredData();
   if (language !== 'en' && pathname.startsWith('/numerology/')) {
     const slug = pathname.slice('/numerology/'.length) as NumerologySlug;

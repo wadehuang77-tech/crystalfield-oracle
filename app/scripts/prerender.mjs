@@ -48,6 +48,7 @@ const [{ StaticRouter }, { appRoutePaths, default: App }] = await Promise.all([
 const { mayaSeoContent, mayaMemberSeo, mayaSeoStructuredData } = await vite.ssrLoadModule('/src/lib/mayaSeo.ts');
 const { numerologyHome, numerologyArticles, numerologyStructuredData } = await vite.ssrLoadModule('/src/lib/numerologySeo.ts');
 const { humanDesignEnglishDescription, humanDesignHome, humanDesignStructuredData } = await vite.ssrLoadModule('/src/lib/humanDesignSeo.ts');
+const { chakraSeo, chakraStructuredData } = await vite.ssrLoadModule('/src/lib/chakraSeo.ts');
 const normalizeRoutePath = (path) => {
   const normalized = `/${path.replace(/^\/+|\/+$/g, '')}`;
   return normalized === '/' ? '/' : `${normalized}/`;
@@ -78,6 +79,7 @@ const pages = [
   ['vedic-astrology', vedicLandingContent.zhHant.title, vedicLandingContent.zhHant.description, vedicLandingContent.zhHant.h1, vedicLandingContent.zhHant.intro],
   ['meditation', '埃及十神冥想｜哈索爾女神冥想免費試聽｜晶域心語', '跟著哈索爾女神走進古埃及神殿，在引導冥想中感受愛與喜悅，把溫柔留給自己。免費完整試聽哈索爾女神篇，並探索晶域心語的埃及十神冥想系列。', '埃及十神冥想', '以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己。'],
   ['meditation/high-priest', '埃及金字塔冥想｜古埃及神廟引導冥想・免費試聽｜晶域心語', '跟著韋德老師的引導，走進古埃及金字塔與神廟的意象，透過呼吸、聲音與想像，留一段時間靜心與自我覺察。提供 2 段免費試聽與 6 段付費冥想。', '埃及金字塔及古埃及神廟冥想', '走進古埃及神聖空間，進行一場跨越時空的靈魂深層淨化。'],
+  ['chakra-test', chakraSeo.title, chakraSeo.description, chakraSeo.h1, chakraSeo.intro],
 ];
 for (const [slug, article] of Object.entries(numerologyArticles)) {
   pages.push([`numerology/${slug}`, article.title, article.description, article.h1, article.intro]);
@@ -231,6 +233,7 @@ for (const route of chineseRoutes) {
   if (path === 'human-design' || article) {
     jsonLd.splice(0, jsonLd.length, ...humanDesignStructuredData(article ? articleSlug : undefined));
   }
+  if (path === 'chakra-test') jsonLd.splice(0, jsonLd.length, ...chakraStructuredData());
   const ogType = article || vedicArticle || numerologyArticle ? 'article' : 'website';
   const articleTags = article || vedicArticle
     ? `<meta property="article:section" content="${escapeHtml(article?.section || '印度占星知識專區')}" />`
@@ -280,11 +283,14 @@ for (const route of chineseRoutes) {
   const meditationContent = path === 'meditation'
     ? `<section><h2>什麼是埃及十神冥想？</h2><p>這是一套以資料庫中現有埃及神祇主題為靈感的引導式冥想，透過聲音、呼吸與象徵意象，陪你安靜觀察內在感受。</p><h2>埃及神祇冥想可以帶來哪些內在探索？</h2><p>每個主題提供不同的象徵入口，適合整理情緒、覺察生活節奏與思考下一步；內容用於自我探索，不宣稱治療效果。</p><h2>免費試聽｜開始你的冥想旅程</h2><p>頁面提供目前已發布的三個免費試聽音頻。無須登入即可開始播放，完整課程依網站現有會員與授權規則提供。</p><h2>認識埃及十神與各自的象徵力量</h2><p>付費套裝區會列出目前資料庫中的十個主題名稱與介紹，讓你先了解課程範圍，再決定是否購買。</p><h2>如何開始引導式冥想？</h2><p>請選擇安靜環境，依自己的節奏聆聽；使用耳機、保持舒適坐姿，並在需要時暫停休息。</p><h2>常見問題 FAQ</h2><details><summary>埃及十神冥想是什麼？</summary><p>它是以埃及神祇象徵為靈感的聲音引導式自我探索課程。</p></details><details><summary>沒有冥想經驗也可以參加嗎？</summary><p>可以，免費試聽適合初學者依自己的步調開始。</p></details><details><summary>埃及十神冥想有免費試聽嗎？</summary><p>目前頁面提供三個已發布的免費試聽音頻。</p></details><details><summary>每次冥想需要準備什麼？</summary><p>準備安靜環境與舒適耳機，依身體狀態安排聆聽時間。</p></details><details><summary>購買後如何收聽完整課程？</summary><p>登入並完成既有付款流程後，依授權狀態在冥想頁面收聽完整十個音頻。</p></details></section>`
     : '';
-  const content = path === 'numerology' ? numerologyContent : path === 'human-design' ? `<section><h2>什麼是人類圖？</h2><p>人類圖是一套用於自我觀察的系統，可以從出生資料產生個人能量圖，探索能量類型、策略、內在權威、人生角色、定義與能量中心。它適合作為自我探索與生活實驗工具，不取代專業諮詢。</p><h2>人類圖的5種能量類型</h2><h3>生產者 Generator</h3><p>觀察生命力與回應，等待身體對人事物的真實回應。</p><h3>顯示生產者 Manifesting Generator</h3><p>觀察多元興趣與快速節奏，先回應再行動並允許修正。</p><h3>投射者 Projector</h3><p>探索洞察與引導，重要方向可等待正確邀請。</p><h3>顯示者 Manifestor</h3><p>觀察啟動力，行動前告知相關的人以減少阻力。</p><h3>反映者 Reflector</h3><p>觀察環境與週期，給重要決定足夠時間。</p></section>` : path === 'vedic-astrology' ? vedicContent : path === 'meditation' ? meditationContent : highPriestContent || truthfulArticleContent;
+  const chakraContent = path === 'chakra-test'
+    ? `<section><h2>什麼是脈輪測驗？</h2><p>這是一份 7 題生活情境測驗，從安全感、情感、行動、關係、表達、洞察與內在平靜等面向，協助你整理當下最需要關注的能量中心。內容定位為自我覺察，不是醫療、心理診斷，也不保證改變運勢。</p><h2>七大脈輪簡介</h2>${chakraSeo.chakras.map(([name, text]) => `<h3>${name}</h3><p>${text}</p>`).join('')}<h2>測驗流程與結果閱讀</h2><p>依序回答 7 題，每題選擇最接近當下狀態的程度。完成後，系統會顯示目前最需要平衡與次要平衡的脈輪，並提供日常自我照顧方向；登入後可查看完整結果。</p><h2>適合哪些自我探索情境？</h2><p>當你想整理近期的情緒、關係、溝通、專注力或生活節奏時，可以把脈輪測驗當作一個溫和的觀察入口。結果請和實際生活感受一起參考。</p><h2>常見問題</h2>${chakraSeo.faq.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}<p><a href="${siteUrl}/chakra-test/">開始脈輪測驗</a> · <a href="${siteUrl}/numerology/">探索生命靈數</a> · <a href="${siteUrl}/meditation/">體驗冥想</a> · <a href="${siteUrl}/custom-bracelet/">查看客製水晶手鍊</a></p></section>`
+    : '';
+  const content = path === 'numerology' ? numerologyContent : path === 'human-design' ? `<section><h2>什麼是人類圖？</h2><p>人類圖是一套用於自我觀察的系統，可以從出生資料產生個人能量圖，探索能量類型、策略、內在權威、人生角色、定義與能量中心。它適合作為自我探索與生活實驗工具，不取代專業諮詢。</p><h2>人類圖的5種能量類型</h2><h3>生產者 Generator</h3><p>觀察生命力與回應，等待身體對人事物的真實回應。</p><h3>顯示生產者 Manifesting Generator</h3><p>觀察多元興趣與快速節奏，先回應再行動並允許修正。</p><h3>投射者 Projector</h3><p>探索洞察與引導，重要方向可等待正確邀請。</p><h3>顯示者 Manifestor</h3><p>觀察啟動力，行動前告知相關的人以減少阻力。</p><h3>反映者 Reflector</h3><p>觀察環境與週期，給重要決定足夠時間。</p></section>` : path === 'vedic-astrology' ? vedicContent : path === 'meditation' ? meditationContent : path === 'chakra-test' ? chakraContent : highPriestContent || truthfulArticleContent;
   const homeContent = path === ''
     ? '<p>首頁與服務介紹皆可免登入瀏覽；使用會員專屬或需要保存個人結果的功能時，才會請你登入帳戶。</p>'
     : '';
-  const body = `<main id="seo-prerendered" lang="zh-Hant">${article || vedicArticle ? '' : `<h1>${escapeHtml(h1)}</h1><p>${escapeHtml(intro)}</p>`}${homeContent}${content}${mainNavigation('zh-Hant')}<p><a href="${pageUrl(vedicArticle ? 'vedic-astrology' : 'oracle')}">${vedicArticle ? '回到印度占星首頁' : '回到塔羅與神諭卡首頁'}</a></p></main>`;
+  const body = `<main id="seo-prerendered" lang="zh-Hant">${article || vedicArticle || path === 'chakra-test' ? '' : `<h1>${escapeHtml(h1)}</h1><p>${escapeHtml(intro)}</p>`}${homeContent}${content}${mainNavigation('zh-Hant')}<p><a href="${pageUrl(vedicArticle ? 'vedic-astrology' : 'oracle')}">${vedicArticle ? '回到印度占星首頁' : '回到塔羅與神諭卡首頁'}</a></p></main>`;
   const cleanTemplate = template
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<meta name="description"[^>]*\/>/g, '')

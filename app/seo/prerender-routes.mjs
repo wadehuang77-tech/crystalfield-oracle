@@ -43,6 +43,7 @@ export const prerenderRoutes = [
     lastmod: humanDesignArticleContent[slug].updated,
   })),
   { path: 'meditation/high-priest', language: 'zh-Hant' },
+  { path: 'chakra-test', language: 'zh-Hant' },
   ...vedicArticleSlugs.map((slug) => ({
     path: `vedic-astrology/${slug}`,
     language: 'zh-Hant',
