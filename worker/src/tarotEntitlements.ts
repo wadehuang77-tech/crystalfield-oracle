@@ -1,6 +1,6 @@
 import { getMembershipSummary } from './subscriptions';
 import { isTarotSubscriptionPlan, tarotSubscriptionPlan, tarotTierForSpread } from './tarotCatalog';
-import { clientIp, Env, forbidden, json, readSession, unauthorized } from './utils';
+import { clientIp, Env, forbidden, json, readSession, requireAdmin, unauthorized } from './utils';
 
 export const TAROT_FREE_READING_LIMIT = 7;
 
@@ -161,7 +161,11 @@ export async function getMyTarotEntitlement(req: Request, env: Env): Promise<Res
   const user = await readSession(req, env);
   if (!user) return json(req, env, { entitlement: await getGuestTarotEntitlement(req, env) });
   await claimGuestTarotReadings(req, env, user.id);
-  return json(req, env, { entitlement: await getTarotEntitlement(env, user.id) });
+  const entitlement = await getTarotEntitlement(env, user.id);
+  if (await requireAdmin(req, env, user)) {
+    return json(req, env, { entitlement: { ...entitlement, status: 'active', has_access: true, plan_id: 'admin', plan_tier: 3 } });
+  }
+  return json(req, env, { entitlement });
 }
 
 // Visitors without an account share TAROT_FREE_READING_LIMIT readings across all spreads per IP address. Their readings
@@ -246,6 +250,9 @@ export async function authorizeTarotReading(req: Request, env: Env, spreadId: st
   const session = await readSession(req, env);
   if (!session) return { ...await authorizeTarotGuestSpread(req, env, spreadId, readingId), guest: true };
   await claimGuestTarotReadings(req, env, session.id);
+  if (await requireAdmin(req, env, session)) {
+    return { allowed: true, source: 'subscription' as const, entitlement: { ...(await getTarotEntitlement(env, session.id)), status: 'active' as const, has_access: true, plan_id: 'admin', plan_tier: 3 }, guest: false };
+  }
   return { ...await authorizeTarotSpread(env, session.id, spreadId, readingId), guest: false };
 }
 
