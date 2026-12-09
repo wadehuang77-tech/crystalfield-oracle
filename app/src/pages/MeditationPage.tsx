@@ -12,6 +12,18 @@ type Track = {
 };
 const PENDING = "meditation_pending";
 const PREVIEW_LIMIT_SECONDS = 60;
+const SACRED_GATE_COPY = [
+  ['賽特：重奪生命主權', '停止過度討好，建立清楚界線與內在底氣'],
+  ['歐西里斯：深層靈魂重生', '放下舊有執念，聽見內在導師的清醒聲音'],
+  ['艾希斯：修復與再生之光', '溫柔撫平消耗與疲憊，喚醒身體與心靈的復元力'],
+  ['哈索爾：心輪開啟與愛流', '軟化防備、淨化情緒積累，回到柔和與豐盛感'],
+  ['荷魯斯：高空視角與主導權', '跳出眼前紛亂，拿回人生方向與清晰視野'],
+  ['塞赫邁特：神聖之火與界線', '釋放深層恐懼與壓抑的怒氣，守住你的能量疆界'],
+  ['拉：點亮太陽神經叢之光', '找回行動力與自信核心，在安靜中穩住光芒'],
+  ['瑪特：內在秩序與心輪減負', '卸下多餘壓力與混亂，回到誠實、平衡與清明'],
+  ['托特：清晰覺察與智慧校準', '梳理複雜思緒，連結更深層的直覺與洞見'],
+  ['阿努比斯：陰影整合與煉金', '不再抗拒幽微情緒，把低潮與陰影轉化為力量'],
+] as const;
 const GOD_GUIDE = [
   [
     "托特",
@@ -112,7 +124,11 @@ export default function MeditationPage() {
     setTracks([]);
     fetch(`${API_BASE}/api/meditation/tracks`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((v) => v?.tracks && setTracks(isHighPriest ? v.tracks.filter((t: Track) => t.id.startsWith('hp')) : v.tracks.filter((t: Track) => !['hp03', 'hp04', 'hp05', 'hp06', 'hp07', 'hp08'].includes(t.id))))
+      .then((v) => v?.tracks && setTracks(isHighPriest ? v.tracks.filter((t: Track) => t.id.startsWith('hp')) : v.tracks
+        .filter((t: Track) => !['hp03', 'hp04', 'hp05', 'hp06', 'hp07', 'hp08'].includes(t.id))
+        .map((t: Track, index: number) => index >= 5 && index < 15
+          ? { ...t, title: SACRED_GATE_COPY[index - 5][0], description: SACRED_GATE_COPY[index - 5][1] }
+          : t)))
       .catch(() => {});
   }, [isHighPriest]);
   useEffect(() => {
@@ -439,12 +455,12 @@ export default function MeditationPage() {
             TEN SACRED GATES
           </p>
           <h2 className="mt-2 font-serif text-3xl text-[#fff8e8]">
-            {isHighPriest ? "付費系列｜片段試聽" : "埃及十神冥想系列"}
+            {isHighPriest ? "付費系列｜片段試聽" : "TEN SACRED GATES｜埃及十神冥想"}
           </h2>
           <p className="mt-4 max-w-3xl leading-7 text-[#d8d1c4]">
             {isHighPriest
               ? "這是一套以古埃及金字塔與大祭司意象為靈感的引導式冥想，陪你在安靜時刻整理呼吸、覺察內在。"
-              : "這是一套以埃及神祇象徵為靈感的引導式冥想，陪你在安靜時刻整理呼吸、覺察內在，依自己的節奏展開探索。"}
+              : "十道神聖之門，對應十位埃及神祇的內在象徵；用聲音與意象陪你整理呼吸、穿越情緒，逐步找回清晰、界線與生命力量。"}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {paidTracks.map((t) => (
