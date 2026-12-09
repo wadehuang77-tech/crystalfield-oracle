@@ -368,7 +368,10 @@ export default function NumerologyPage() {
     saveReturnState(section);
     setCheckoutLoading(true);
     try {
-      const { ecpay, order_id, order_token } = await checkoutApi.createOrder(sku);
+      const returnUrl = new URL(window.location.href);
+      returnUrl.searchParams.set('section', section);
+      const { ecpay, order_id, order_token } = await checkoutApi.createOrder(sku, undefined, undefined, undefined,
+        `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`);
       saveNumerologyShareProof(order_id, order_token);
       if (ecpay) {
         submitToEcpay(ecpay, () => setCheckoutLoading(false));
@@ -573,19 +576,7 @@ export default function NumerologyPage() {
     setShowUpgrade(false);
     const sku = SKU_MAP[t];
     if (!sku) return;
-    setCheckoutLoading(true);
-    try {
-      const { ecpay, order_id, order_token } = await checkoutApi.createOrder(sku);
-      saveNumerologyShareProof(order_id, order_token);
-      if (ecpay) {
-        submitToEcpay(ecpay, () => setCheckoutLoading(false));
-      } else {
-        setCheckoutLoading(false);
-      }
-    } catch (err) {
-      console.error('checkout failed', err);
-      setCheckoutLoading(false);
-    }
+    await startNumerologyCheckout(sku, t === 2 ? 'advanced' : 'report', t);
   };
 
   return (
