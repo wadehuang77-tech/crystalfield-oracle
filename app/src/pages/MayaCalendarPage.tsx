@@ -253,8 +253,9 @@ export default function MayaCalendarPage() {
       {!privatePage && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-cyan-100" data-maya-subtitle>{t(
         '透過出生日期，認識你的天賦、性格特質與人生方向。',
         'Explore your strengths, personality, and sense of direction—starting with your birth date.')}</p>}
-      <nav className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3" aria-label={t('馬雅曆導覽', 'Dreamspell navigation')}>
+      <nav id="free-kin" className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3" aria-label={t('馬雅曆導覽', 'Dreamspell navigation')}>
         <button className={`${button} w-full sm:w-auto`} disabled={!features.member} onClick={enter}>{t('免費查詢我的 KIN', 'Find My KIN for Free')}</button>
+        <Link className={button} to={localized('/meditation')}>{t('埃及十神冥想', 'Egyptian Ten Gods Meditation')}</Link>
         <Link to={localized('/maya-calendar/')}>{memberPage ? t('馬雅曆免費解盤', 'Free Dreamspell KIN Calculator') : t('認識馬雅曆', 'About Dreamspell')}</Link>
         <Link to={localized('/maya-calendar/daily')}>{t('今日星際能量', "Today's Galactic Energy")}</Link>
         <Link to={localized('/maya-calendar/reports')}>{t('我的生命藍圖', 'My Life Blueprint')}</Link>
