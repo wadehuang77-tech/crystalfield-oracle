@@ -25,7 +25,7 @@ const SPREAD_HOME: Record<string, string> = {
   ziwei_full: '/ziwei-doushu',
   numerology_basic:    '/numerology?section=crystal',
   numerology_advanced: '/numerology?section=advanced',
-  numerology_full:     '/numerology',
+  numerology_full:     '/numerology?section=report',
   numerology_forecast: '/numerology?section=forecast',
   human_design_basic:  '/human-design',
   human_design_full:   '/human-design',
