@@ -72,7 +72,13 @@ export async function meditationPlayback(req: Request, env: Env) {
   const track = await env.DB.prepare('SELECT id,is_published FROM meditation_audio_tracks WHERE id=?').bind(body.trackId).first<any>();
   if (!track?.is_published) return new Response('Not found', { status: 404 });
   const user = await readSession(req, env);
-  await env.DB.prepare('INSERT OR IGNORE INTO meditation_playback_history (id,user_id,track_id,session_id) VALUES (?,?,?,?)').bind(crypto.randomUUID(), user?.id ?? null, body.trackId, body.sessionId).run();
+  try {
+    await env.DB.prepare('INSERT OR IGNORE INTO meditation_playback_history (id,user_id,track_id,session_id) VALUES (?,?,?,?)').bind(crypto.randomUUID(), user?.id ?? null, body.trackId, body.sessionId).run();
+  } catch (error) {
+    // Keep playback counting working while an older production D1 is waiting for migration 038.
+    if (!String(error).toLowerCase().includes('session_id')) throw error;
+    await env.DB.prepare('INSERT INTO meditation_playback_history (id,user_id,track_id) VALUES (?,?,?)').bind(crypto.randomUUID(), user?.id ?? null, body.trackId).run();
+  }
   return json(req, env, { ok: true });
 }
 
