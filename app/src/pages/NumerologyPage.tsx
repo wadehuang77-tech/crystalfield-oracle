@@ -415,7 +415,7 @@ export default function NumerologyPage() {
       desc: language === 'en' ? 'Year-ahead reflection and crystal prompts' : '年度流年解析與守護水晶',
       color: '#f97316',
       icon: <Star className="w-3 h-3" />,
-      priceLabel: 'NT$10',
+      priceLabel: 'NT$499',
       features: [
         ...(language === 'en'
           ? ['Personal-year themes and reflection', 'Monthly prompts and practical ideas', 'Optional crystal associations', 'Themes for goals and relationships']
@@ -426,7 +426,7 @@ export default function NumerologyPage() {
           ? ['Missing-number crystal prompts', 'Oracle and numerology reflection', 'Advanced crystal reflections']
           : ['缺失數字水晶療癒方案', '靈魂藍圖 × 當下能量交叉指引', '神聖水晶陣與水晶手串推薦']),
       ],
-      buttonLabel: language === 'en' ? 'Unlock Personal Year · NT$10' : '立即解鎖 完整流年報告 NT$10',
+      buttonLabel: language === 'en' ? 'Unlock Personal Year · NT$499' : '立即解鎖 完整流年報告 NT$499',
       onClick: handleForecastUnlock,
     }] : []),
     ...(!oracleUnlocked ? [{

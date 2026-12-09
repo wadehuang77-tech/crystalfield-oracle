@@ -34,7 +34,7 @@ export const SPREAD_CATALOG: Record<string, SpreadCatalogItem> = {
   numerology_basic:    { id: 'numerology_basic',    name: '生命靈數 基礎版',     amount: 199 },
   numerology_advanced: { id: 'numerology_advanced', name: '生命靈數 進階版',     amount: 499 },
   numerology_full:     { id: 'numerology_full',     name: '生命靈數 完整靈魂版', amount: 10 },
-  numerology_forecast: { id: 'numerology_forecast', name: '生命靈數 完整流年報告', amount: 10 },
+  numerology_forecast: { id: 'numerology_forecast', name: '生命靈數 完整流年報告', amount: 499 },
   // ── 人類圖方案 ────────────────────────────────────────────────
   human_design_basic: { id: 'human_design_basic', name: '我的人類圖核心解析', amount: 199 },
   human_design_full: { id: 'human_design_full', name: '人類圖 專屬人生使用說明書', amount: 399 },

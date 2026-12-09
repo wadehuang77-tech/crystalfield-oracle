@@ -417,7 +417,7 @@ export default function PersonalYearForecast({ language, report, forecastUnlocke
                   {isEnglish ? 'Unlock the Full Personal-Year Report' : '解鎖完整年度流年報告'}
                 </p>
                 <p style={{ margin: '4px 0 0', fontSize: 11, color: `${color}70` }}>
-                  {isEnglish ? 'Lifetime access · NT$10' : 'NT$10 永久查看'}
+                  {isEnglish ? 'Lifetime access · NT$499' : 'NT$499 永久查看'}
                 </p>
               </div>
               <div style={{
@@ -449,7 +449,7 @@ export default function PersonalYearForecast({ language, report, forecastUnlocke
                 } as React.CSSProperties}
               >
                 <Lock style={{ width: 13, height: 13 }} />
-                {isEnglish ? 'Unlock Full Forecast · NT$10' : '解鎖完整流年報告 NT$10'}
+                {isEnglish ? 'Unlock Full Forecast · NT$499' : '解鎖完整流年報告 NT$499'}
               </button>
             </div>
           </div>
