@@ -116,7 +116,7 @@ export default function ForecastUnlockModal({
               textShadow: `0 0 30px ${yearColor}45`,
               marginBottom: 6,
             }}>
-              NT$499
+              NT$10
             </div>
             <p style={{ margin: 0, fontSize: 12, color: `${yearColor}65` }}>
               付款成功後立即解鎖完整流年報告
@@ -162,7 +162,7 @@ export default function ForecastUnlockModal({
             } as React.CSSProperties}
           >
             <Sparkles style={{ width: 16, height: 16 }} />
-            立即解鎖完整流年報告 NT$499
+            立即解鎖完整流年報告 NT$10
           </button>
 
           <button
