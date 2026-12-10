@@ -1,7 +1,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { adminApi } from '../lib/api';
-import { Shield, UserPlus, Trash2, Loader2, Mail, Check, X, ArrowLeft } from 'lucide-react';
+import { Shield, UserPlus, Trash2, Loader2, Mail, Check, X, ArrowLeft, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { authUrlFor } from '../lib/authLocale';
 
@@ -21,6 +21,8 @@ export function AdminSettingsPage() {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [codexVideoUrl, setCodexVideoUrl] = useState('');
+  const [savingCodexVideo, setSavingCodexVideo] = useState(false);
 
   const loadAdmins = useCallback(async () => {
     try {
@@ -41,7 +43,10 @@ export function AdminSettingsPage() {
       const { isAdmin } = await adminApi.check();
       if (isAdmin) {
         setIsAdmin(true);
-        await loadAdmins();
+        await Promise.all([
+          loadAdmins(),
+          adminApi.codexCourseConfig().then(({ videoUrl }) => setCodexVideoUrl(videoUrl)).catch(() => undefined),
+        ]);
       } else {
         setIsAdmin(false);
       }
@@ -72,6 +77,15 @@ export function AdminSettingsPage() {
     } finally {
       setAdding(false);
     }
+  };
+
+  const saveCodexVideo = async () => {
+    setSavingCodexVideo(true); setError(''); setSuccess('');
+    try {
+      const { videoUrl } = await adminApi.updateCodexCourseConfig(codexVideoUrl);
+      setCodexVideoUrl(videoUrl); setSuccess('Codex 課程影片設定已儲存');
+    } catch (caught) { setError(caught instanceof Error ? caught.message : '影片設定儲存失敗'); }
+    finally { setSavingCodexVideo(false); }
   };
 
   const handleRemoveAdmin = async (adminId: string, email: string) => {
@@ -165,6 +179,15 @@ export function AdminSettingsPage() {
               <p className="text-blue-200 text-sm tracking-wide">{success}</p>
             </div>
           )}
+
+          <div className="mb-9 border-b border-blue-500/15 pb-7">
+            <h2 className="font-serif text-base text-blue-100 tracking-[0.18em] mb-4 flex items-center gap-2"><Play className="w-4 h-4 text-blue-400" />Codex 課程 Landing Page 影片設定</h2>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input value={codexVideoUrl} onChange={(e) => setCodexVideoUrl(e.target.value)} placeholder="請貼上 YouTube 影片網址或 ID" className="flex-1 bg-slate-900 border border-blue-500/30 px-4 py-3 text-blue-100 placeholder-blue-100/35 outline-none focus:border-blue-400" />
+              <button type="button" onClick={saveCodexVideo} disabled={savingCodexVideo} className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-blue-500/30 px-6 py-3 text-blue-200 disabled:opacity-50">{savingCodexVideo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}儲存設定</button>
+            </div>
+            {codexVideoUrl && <div className="mt-4 aspect-video max-w-sm overflow-hidden rounded-xl border border-blue-500/20"><iframe className="h-full w-full" src={`https://www.youtube.com/embed/${codexVideoUrl.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)?.[1] || (/^[\w-]{11}$/.test(codexVideoUrl.trim()) ? codexVideoUrl.trim() : '')}`} title="Codex 影片預覽" /></div>}
+          </div>
 
           <div className="mb-9">
             <h2 className="font-serif text-base text-blue-100 tracking-[0.22em] mb-4 flex items-center gap-2">

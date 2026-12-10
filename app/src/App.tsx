@@ -49,6 +49,7 @@ import { RouteFallback, RouteLoadErrorBoundary, lazyRoute, ssrRoutesReady } from
 import { startRoutePrefetch } from './lib/routePrefetch';
 // Keep this stylesheet in the entry CSS: loading it with the lazy chunk would restyle the prerendered page after first paint.
 import './pages/NumerologyPage.css';
+import CodexCoursePage from './pages/CodexCoursePage';
 
 // Admin pages are not part of the public first load, so each is split into its own chunk.
 const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
@@ -89,6 +90,7 @@ const routeConfig = [
   { path: '/login', element: <AuthPage /> },
   { path: '/register', element: <AuthPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
+  { path: '/codex-course', element: <CodexCoursePage /> },
   { path: '/admin', element: <ProtectedRoute><AdminPage /></ProtectedRoute> },
   { path: '/admin/settings', element: <ProtectedRoute><AdminSettingsPage /></ProtectedRoute> },
   { path: '/admin/kpi', element: <ProtectedRoute><AdminKpiPage /></ProtectedRoute> },

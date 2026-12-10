@@ -995,7 +995,11 @@ export const adminApi = {
       `/api/admin/button-link-settings/${encodeURIComponent(buttonKey)}`,
       { method: 'PUT', body: { google_form_id: googleFormId } },
     ),
+  codexCourseConfig: () => req<{ videoUrl: string }>('/api/admin/codex-course-config'),
+  updateCodexCourseConfig: (videoUrl: string) => req<{ videoUrl: string }>('/api/admin/codex-course-config', { method: 'PUT', body: { video_url: videoUrl } }),
 };
+
+export const codexCourseApi = { config: () => req<{ videoUrl: string }>('/api/codex-course-config') };
 
 export interface HumanDesignShareProof {
   order_id: string;

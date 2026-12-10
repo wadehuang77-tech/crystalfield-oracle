@@ -81,6 +81,12 @@ CREATE TABLE admins (
   created_at TEXT DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS codex_course_settings (
+  id TEXT PRIMARY KEY,
+  video_url TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ---------------------------------------------------------------------------
 -- emails:訪客留信 (email 去重)
 -- ---------------------------------------------------------------------------
