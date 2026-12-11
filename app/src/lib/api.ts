@@ -1005,6 +1005,10 @@ export const adminApi = {
 
 export interface BlogPostInput { title: string; slug?: string; description: string; content: string; status: 'draft' | 'published' }
 export interface AdminBlogPost extends BlogPostInput { id: string; slug: string; publishedAt: string | null; createdAt: string; updatedAt: string }
+export const blogApi = {
+  list: () => req<{ posts: AdminBlogPost[] }>('/api/blog'),
+  get: (slug: string) => req<{ post: AdminBlogPost }>(`/api/blog/${encodeURIComponent(slug)}`),
+};
 
 export const codexCourseApi = { config: () => req<{ videoUrl: string }>('/api/codex-course-config') };
 
