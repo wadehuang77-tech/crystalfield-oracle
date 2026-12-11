@@ -64,6 +64,7 @@ const AdminMembersPage = lazyRoute(() => import('./pages/AdminMembersPage'), 'Ad
 const AdminVedicReviewsPage = lazyRoute(() => import('./pages/AdminVedicReviewsPage'), 'default');
 const AdminTarotSubscriptionsPage = lazyRoute(() => import('./pages/AdminTarotSubscriptionsPage'), 'default');
 const AdminMeditationPage = lazyRoute(() => import('./pages/AdminMeditationPage'), 'default');
+const AdminBlogPage = lazyRoute(() => import('./pages/AdminBlogPage'), 'default');
 
 // Numerology and Human Design are only needed once a visitor opens those tools or their articles.
 const NumerologyPage = lazyRoute(() => import('./pages/NumerologyPage'), 'default');
@@ -107,6 +108,7 @@ const routeConfig = [
   { path: '/admin/tarot-subscriptions', element: <ProtectedRoute><AdminTarotSubscriptionsPage /></ProtectedRoute> },
   { path: '/admin/vedic-reviews', element: <ProtectedRoute><AdminVedicReviewsPage /></ProtectedRoute> },
   { path: '/admin/meditation', element: <ProtectedRoute><AdminMeditationPage /></ProtectedRoute> },
+  { path: '/admin/blog', element: <ProtectedRoute><AdminBlogPage /></ProtectedRoute> },
   { path: '/admin/reviews', element: <ProtectedRoute><AdminReviewsPage /></ProtectedRoute> },
   { path: '/tarot', element: <TarotPage /> },
   { path: '/tarot-single', element: <TarotSinglePage /> },

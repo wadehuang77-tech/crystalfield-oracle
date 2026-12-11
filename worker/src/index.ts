@@ -117,6 +117,7 @@ import { routeMayaSandbox } from './mayaSandbox';
 import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, adminMeditationTracks } from './meditation';
 import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
+import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
 const SESSION_SEC = 60 * 60 * 24 * 7;
 
 export default {
@@ -153,6 +154,12 @@ export default {
 
     try {
       if (path === '/api/codex-course-config' && req.method === 'GET') return await codexCourseConfig(req, env);
+      if (path === '/api/blog' && req.method === 'GET') return await listBlogPosts(req, env);
+      if (path.startsWith('/api/blog/') && req.method === 'GET') return await getBlogPost(req, env, decodeURIComponent(path.slice('/api/blog/'.length)));
+      if (path === '/api/admin/blog' && req.method === 'GET') return await adminListBlogPosts(req, env);
+      if (path === '/api/admin/blog' && req.method === 'POST') return await adminCreateBlogPost(req, env);
+      if (path.startsWith('/api/admin/blog/') && req.method === 'PUT') return await adminUpdateBlogPost(req, env, decodeURIComponent(path.slice('/api/admin/blog/'.length)));
+      if (path.startsWith('/api/admin/blog/') && req.method === 'DELETE') return await adminDeleteBlogPost(req, env, decodeURIComponent(path.slice('/api/admin/blog/'.length)));
       if (path === '/api/admin/codex-course-config' && ['GET', 'PUT'].includes(req.method)) return await adminCodexCourseConfig(req, env);
       if (path === '/api/meditation/tracks' && req.method === 'GET') return await meditationTracks(req, env);
       if (path === '/api/chakra/bookings' && req.method === 'POST') return await createChakraBooking(req, env);

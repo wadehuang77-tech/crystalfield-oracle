@@ -997,7 +997,14 @@ export const adminApi = {
     ),
   codexCourseConfig: () => req<{ videoUrl: string }>('/api/admin/codex-course-config'),
   updateCodexCourseConfig: (videoUrl: string) => req<{ videoUrl: string }>('/api/admin/codex-course-config', { method: 'PUT', body: { video_url: videoUrl } }),
+  blogPosts: () => req<{ posts: AdminBlogPost[] }>('/api/admin/blog'),
+  createBlogPost: (body: BlogPostInput) => req<{ post: AdminBlogPost }>('/api/admin/blog', { method: 'POST', body }),
+  updateBlogPost: (id: string, body: BlogPostInput) => req<{ post: AdminBlogPost }>(`/api/admin/blog/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+  deleteBlogPost: (id: string) => req<{ ok: true }>(`/api/admin/blog/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
+
+export interface BlogPostInput { title: string; slug?: string; description: string; content: string; status: 'draft' | 'published' }
+export interface AdminBlogPost extends BlogPostInput { id: string; slug: string; publishedAt: string | null; createdAt: string; updatedAt: string }
 
 export const codexCourseApi = { config: () => req<{ videoUrl: string }>('/api/codex-course-config') };
 
