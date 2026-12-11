@@ -240,7 +240,7 @@ export default function LandingPage() {
             <MayaEntryCard language={language} />
           </div>
           {language === 'zh-Hant' && <ChakraHomeCard />}
-          {language === 'zh-Hant' && <section className="mx-auto mt-12 max-w-6xl px-5 pb-16 sm:px-8"><div className="rounded-3xl border border-cyan-300/15 bg-slate-950/50 p-6 sm:p-8"><h2 className="text-2xl font-semibold text-cyan-50">用 AI 把想法做成內容與課程</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">先從 <Link to="/short-video-course" className="text-fuchsia-200 underline underline-offset-4">AI 短影音創作班</Link> 建立內容曝光，再到 <Link to="/course" className="text-cyan-200 underline underline-offset-4">AI 做課班</Link> 打造可銷售的線上課，並在 <Link to="/blog" className="text-cyan-200 underline underline-offset-4">Vibe Coding 實戰部落格</Link> 持續閱讀實作方法。</p></div></section>}
+          {language === 'zh-Hant' && <section className="mx-auto mt-12 max-w-6xl px-5 pb-16 sm:px-8"><div className="rounded-3xl border border-cyan-300/15 bg-slate-950/50 p-6 sm:p-8"><h2 className="text-2xl font-semibold text-cyan-50">用 AI 把想法做成內容與課程</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">先從 <a href="https://wadevibecoding.com/ai-video" className="text-fuchsia-200 underline underline-offset-4">AI 短影音創作班</a> 建立內容曝光，再到 <a href="https://wadevibecoding.com/course" className="text-cyan-200 underline underline-offset-4">AI 做課班</a> 打造可銷售的線上課，並在 <a href="https://wadevibecoding.com/blog" className="text-cyan-200 underline underline-offset-4">Vibe Coding 實戰部落格</a> 持續閱讀實作方法。</p></div></section>}
         </section>
       </main>
 

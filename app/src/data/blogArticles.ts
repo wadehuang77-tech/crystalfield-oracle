@@ -1,8 +1,8 @@
 export type BlogSegment = { text: string; href?: string };
 export type BlogArticle = { title: string; slug: string; description: string; paragraphs: BlogSegment[][] };
 
-const course = '/course';
-const shortVideo = '/ai-video';
+const course = 'https://wadevibecoding.com/course';
+const shortVideo = 'https://wadevibecoding.com/ai-video';
 
 export const blogArticles: BlogArticle[] = [
   { title: '誰適合學 Vibe Coding？不會寫程式也能用 AI 打造數位產品嗎？', slug: 'who-should-learn-vibe-coding', description: '誰適合學 Vibe Coding？本文從零基礎、專業工作者與一人公司的需求出發，解析如何用 AI 把想法做成網站、工具與可銷售數位產品。', paragraphs: [
