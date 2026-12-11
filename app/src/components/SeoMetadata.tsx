@@ -9,6 +9,7 @@ import vedicArticles from '../data/vedic-astrology/articles.json';
 import vedicLandingContent from '../data/vedic-astrology/landing.json';
 import { mayaMemberSeo, mayaSeoContent, mayaSeoStructuredData } from '../lib/mayaSeo';
 import { chakraSeo, chakraStructuredData } from '../lib/chakraSeo';
+import { blogArticles } from '../data/blogArticles';
 
 export type SeoConfig = {
   title: string;
@@ -33,6 +34,13 @@ const BASE_PUBLIC_SEO: Record<string, SeoConfig> = {
     canonical: 'https://www.crystalfield101.com/',
     h1: '晶域心語',
     intro: '晶域心語是一個結合塔羅牌占卜、生命靈數、人類圖與印度占星的自我探索平台，協助使用者理解當下課題、個人天賦、能量特質與人生方向。',
+  },
+  '/course': {
+    title: 'Vibe Coding 課程常見問題：零基礎能學嗎？7 天做出可銷售線上課｜韋德老師',
+    description: '想學 Vibe Coding 卻不會寫程式？本篇整理誰適合學 Vibe Coding、零基礎學習流程、金流串接與實戰成果，帶你了解如何用 AI 在 7 天打造可銷售的線上課與互動工具。',
+    canonical: 'https://wadevibecoding.com/course/',
+    h1: 'Vibe Coding 課程常見問題：零基礎也能打造線上課嗎？',
+    intro: '用 Vibe Coding 與 AI 協作，把專業與創意逐步製作成可展示、可銷售與可持續擴充的線上課程和互動工具。',
   },
   '/oracle': {
     title: '免費塔羅牌占卜｜7套塔羅與神諭卡線上抽牌｜晶域心語',
@@ -161,6 +169,10 @@ const VEDIC_ARTICLE_SEO: Record<string, SeoConfig> = Object.fromEntries(
 
 export const PUBLIC_SEO: Record<string, SeoConfig> = {
   ...BASE_PUBLIC_SEO,
+  ...Object.fromEntries(blogArticles.map((article) => [`/blog/${article.slug}`, {
+    title: `${article.title}｜Vibe Coding 實戰部落格`, description: article.description,
+    canonical: `https://wadevibecoding.com/blog/${article.slug}/`, h1: article.title, intro: article.description, articleSection: 'Vibe Coding 實戰部落格',
+  }])),
   ...Object.fromEntries(Object.entries(numerologyArticles).map(([slug, article]) => [`/numerology/${slug}`, {
     title: article.title, description: article.description, h1: article.h1, intro: article.intro,
     canonical: `https://www.crystalfield101.com/numerology/${slug}/`, articleSection: 'Numerology',
@@ -301,6 +313,26 @@ function buildStructuredData(pathname: string, seo: SeoConfig, language: 'zh-Han
       { '@type': 'ListItem', position: 2, name: seo.h1, item: seo.canonical },
     ] },
   ];
+  if (pathname === '/course' && language !== 'en') {
+    const faq = [
+      ['誰適合學 Vibe Coding？', '適合想把專業、創意或工作流程快速做成網站與工具的人，包括中小微企業主、自由工作者、一人公司、行銷與營運人員、講師、內容創作者、學生，以及想提升開發效率的資訊從業人員。'],
+      ['學 Vibe Coding 需要懂程式嗎？', '不需要先具備程式背景。課程會從如何清楚描述需求、拆解功能與使用 AI 協作開始；你仍需理解基本邏輯、檢查成果並逐步建立除錯與維護能力。'],
+      ['完全沒用過 AI、沒做過線上課，真的跟得上嗎？', '可以。課程以零基礎學習流程設計，從工具操作、需求表達到實際製作逐步練習，並以可完成的小任務累積成果，不要求你一開始就懂專業術語。'],
+      ['Vibe Coding 做出來的東西，真的能對外銷售、收款與長期使用嗎？', '可以做出可對外展示與商業化的網站、表單、預約與互動工具；但正式上線仍需檢查權限、資安、金流、資料保存、法規與維運，課程會帶你理解從原型走向穩定服務的關鍵。'],
+      ['7 天真的能做出一套可銷售的線上課嗎？結業時會拿到什麼成果？', '7 天的目標是完成一套可銷售的課程雛形與上線基礎，包括課程定位、招生頁、內容架構、報名流程與可展示的網站成果；實際完成度會依你的主題、素材準備與投入時間而不同。'],
+      ['除了傳統課程影片，Vibe Coding 還能把專業做成什麼形式？', '你可以把專業做成互動測驗、計算器、預約系統、會員工具、問卷、數位產品、學習地圖、內容資料庫、客戶服務工具或結合 AI 的個人化體驗。'],
+      ['學習 Vibe Coding 過程中最容易卡關的地方是什麼？怎麼解決？', '最常見的卡點是需求太模糊、功能一次做太多、錯誤訊息看不懂，以及部署、權限或第三方服務設定。解法是先拆小功能、保留可回復版本、逐步測試，並用清楚的錯誤描述請 AI 協助定位。'],
+      ['學完 Vibe Coding 之後，後續維護與擴充會不會很困難？', '只要保留清楚的需求紀錄、檔案結構與版本習慣，後續維護可以持續使用 AI 協助。遇到較大的功能或金流、權限與資安變更時，仍建議分階段測試，必要時請專業開發者檢視。'],
+    ].map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } }));
+    return [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: seo.title, description: seo.description, url: seo.canonical, inLanguage: 'zh-Hant' },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq },
+    ];
+  }
+  if (pathname.startsWith('/blog/') && language !== 'en') {
+    const article = blogArticles.find((item) => `/blog/${item.slug}` === pathname);
+    if (article) return [{ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.description, url: seo.canonical, inLanguage: 'zh-Hant', articleSection: 'Vibe Coding 實戰部落格', author: { '@type': 'Person', name: '韋德老師' }, publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL } }];
+  }
   const isVedicLanding = pathname === '/vedic-astrology';
   const breadcrumb = [
     {

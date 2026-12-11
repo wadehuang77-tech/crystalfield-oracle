@@ -26,7 +26,7 @@ const ROUTES: Record<string, { title: string; accent: Accent }> = {
   '/':                           { title: '晶域心語',            accent: 'slate'   },
   '/oracle':                     { title: '塔羅神諭',            accent: 'slate'   },
   '/privacy':                    { title: '隱私權政策',          accent: 'slate'   },
-  '/codex-course':               { title: 'Codex 課程',           accent: 'cyan'    },
+  '/course':                     { title: 'Codex 課程',           accent: 'cyan'    },
   '/tarot':                      { title: '偉特塔羅',            accent: 'orange'  },
   '/tarot-single':               { title: '偉特塔羅 · 單張',     accent: 'orange'  },
   '/lightworker':                { title: '光行者神諭',           accent: 'cyan'    },
@@ -131,7 +131,9 @@ export default function PageHeader() {
         <div className="flex items-center gap-3 whitespace-nowrap">
           {isHome && <>
             <Link to={getLocalizedPath('/', language)} style={{ color: text, fontSize: 13, fontWeight: 500, padding: '4px 0' }}>{copy.home}</Link>
-            <Link to="/codex-course" style={{ color: '#67e8f9', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>Codex 課程</Link>
+            <Link to="/course" style={{ color: '#67e8f9', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>Codex 課程</Link>
+            <Link to="/ai-video" style={{ color: '#f0abfc', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>AI 短影音創作班</Link>
+            <Link to="/blog" style={{ color: '#a5f3fc', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>Vibe Coding 部落格</Link>
           </>}
           {!isHome && (
             <button
