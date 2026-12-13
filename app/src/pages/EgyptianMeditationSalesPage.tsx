@@ -24,6 +24,8 @@ export default function EgyptianMeditationSalesPage() {
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <a href={paymentUrl} className="rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#101723] shadow-lg shadow-[#d8bb78]/15">立即解鎖完整版　NT$1,480</a>
           <a href={meditationUrl} className="rounded-xl border border-[#d8bb78]/60 px-6 py-4 text-[#f0d88c]">先試聽哈索爾女神篇（免費）</a>
+          <a href="/egyptian-ten-gods-preview.epub" download className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
+          <a href="/egyptian-ten-gods-preview.pdf" download className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（PDF，手機可閱讀）</a>
         </div>
         <p className="mt-4 text-sm text-[#b8aa92]">早鳥價 NT$1,280</p>
       </section>
