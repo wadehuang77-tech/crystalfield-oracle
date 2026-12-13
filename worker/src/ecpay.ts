@@ -49,7 +49,7 @@ export const SPREAD_CATALOG: Record<string, SpreadCatalogItem> = {
   vedic_soul_karma: { id: 'vedic_soul_karma', name: '印度占星｜靈魂業力', amount: 499 },
   vedic_life_full: { id: 'vedic_life_full', name: '印度占星｜人生全解', amount: 499 },
   vedic_complete: { id: 'vedic_complete', name: '印度占星｜完整人生地圖', amount: 699 },
-  meditation_bundle: { id: 'meditation_bundle', name: '埃及十神冥想｜10 個音頻套裝', amount: 980 },
+  meditation_bundle: { id: 'meditation_bundle', name: '埃及十神冥想｜10 個音頻套裝＋電子書', amount: 1280 },
   // 紫微斗數 P3：價格與正式販售範圍尚待確認，先保留測試設定並關閉結帳。
   ziwei_natal: { id: 'ziwei_natal', name: '紫微斗數｜本命專題深解', amount: 399, enabled: true },
   ziwei_decade: { id: 'ziwei_decade', name: '紫微斗數｜十年大限深解', amount: 499, enabled: true },

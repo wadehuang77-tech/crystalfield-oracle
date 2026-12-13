@@ -324,7 +324,7 @@ export default function MeditationPage() {
               className="mt-3 min-h-11 rounded-lg bg-[#d8bb78] px-4 font-semibold text-[#071323]"
               onClick={() => void buy()}
             >
-              NT$980 解鎖完整冥想
+              NT$1,280 解鎖完整冥想
             </button>
           </div>
         )}
@@ -426,7 +426,7 @@ export default function MeditationPage() {
                         className="min-h-10 rounded-lg bg-[#d8bb78] px-4 font-semibold text-[#071323]"
                         onClick={() => void buy()}
                       >
-                        NT$980 解鎖十神冥想
+                        NT$1,280 解鎖十神冥想
                       </button>
                     )}
                   </div>
@@ -479,13 +479,13 @@ export default function MeditationPage() {
             <span className="text-lg text-[#9b9b9b] line-through">
               NT$2,980
             </span>
-            <strong className="text-4xl text-[#f0d88c]">NT$980</strong>
+            <strong className="text-4xl text-[#f0d88c]">NT$1,280</strong>
             <button
               disabled={buying}
               onClick={() => (owned ? navigate("#paid-audio") : void buy())}
               className="rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#071323]"
             >
-              {owned ? "開始收聽" : "立即以 NT$980 解鎖十神冥想"}
+              {owned ? "開始收聽" : "立即以 NT$1,280 解鎖十神冥想"}
             </button>
             <div className="text-sm leading-6 text-[#d8d1c4]">
               <a
