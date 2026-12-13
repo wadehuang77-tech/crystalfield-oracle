@@ -519,6 +519,10 @@ export default function MeditationPage() {
               <p className="text-xs tracking-[.25em] text-[#d8bb78]">FULL JOURNEY</p>
               <h2 className="mt-2 font-serif text-2xl text-[#fff8e8] sm:text-3xl">古埃及十神冥想完整版｜10 個引導音頻 ＋ 埃及十神身心靈導航電子書</h2>
               <p className="mt-3 text-[#d8d1c4]">立即解鎖完整版　NT$1,480（早鳥價 NT$1,280）</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href="/egyptian-ten-gods-preview.epub" download className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載 EPUB</a>
+              <a href="/egyptian-ten-gods-preview.pdf" download className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載 PDF</a>
+            </div>
             </div>
             <button type="button" disabled={buying} onClick={() => void buy()} className="mt-5 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#101723] shadow-lg shadow-[#d8bb78]/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0">{buying ? '付款準備中…' : '立即解鎖'}</button>
           </section>}
