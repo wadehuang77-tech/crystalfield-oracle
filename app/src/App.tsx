@@ -53,6 +53,7 @@ import CodexCoursePage from './pages/CodexCoursePage';
 import ShortVideoCoursePage from './pages/ShortVideoCoursePage';
 import BlogPage from './pages/BlogPage';
 import BlogArticlePage from './pages/BlogArticlePage';
+import EgyptianMeditationSalesPage from './pages/EgyptianMeditationSalesPage';
 
 // Admin pages are not part of the public first load, so each is split into its own chunk.
 const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
@@ -139,6 +140,7 @@ const routeConfig = [
   { path: '/vedic-astrology', element: <VedicAstrologyPage /> },
   { path: '/ziwei-doushu', element: <><ZiweiDoushuPage /><ZiweiPaidPlans /></> },
   { path: '/meditation', element: <div data-meditation-page><MeditationPage /></div> },
+  { path: '/egyptian-meditation', element: <EgyptianMeditationSalesPage /> },
   { path: '/meditation/high-priest', element: <div data-meditation-page><MeditationPage /></div> },
   { path: '/chakra-test', element: <ChakraAssessment /> },
   { path: '/custom-bracelet', element: <CustomBraceletPage /> },
