@@ -129,6 +129,14 @@ const BASE_PUBLIC_SEO: Record<string, SeoConfig> = {
     h1: '埃及十神冥想',
     intro: '以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己。',
   },
+  '/egyptian-meditation': {
+    title: '古埃及十神冥想完整版｜10 個引導音頻與身心靈導航電子書｜晶域心語',
+    description: '古埃及十神冥想完整版，包含 10 個約 10 分鐘引導音頻、埃及十神身心靈導航電子書與情境選神指南，陪你從呼吸、身體與神話象徵回到自己。',
+    canonical: 'https://www.crystalfield101.com/egyptian-meditation/',
+    h1: '古埃及十神冥想完整版｜10 個引導音頻 ＋ 埃及十神身心靈導航電子書',
+    intro: '當你不知道自己怎麼了，先挑一位神，坐下來十分鐘。用聲音與神話象徵，陪自己整理情緒、界線、失落與下一步。',
+    articleSection: '古埃及十神冥想',
+  },
   '/meditation/high-priest': {
     title: '埃及金字塔冥想｜古埃及神廟引導冥想・免費試聽｜晶域心語',
     description: '跟著韋德老師的引導，走進古埃及金字塔與神廟的意象，透過呼吸、聲音與想像，留一段時間靜心與自我覺察。提供 2 段免費試聽與 6 段付費冥想。',
@@ -308,6 +316,13 @@ function buildStructuredData(pathname: string, seo: SeoConfig, language: 'zh-Han
   if (pathname === '/maya-calendar') return mayaSeoStructuredData(language === 'en' ? 'en' : 'zh-TW');
   if (pathname === '/meditation') return [
     { '@context': 'https://schema.org', '@type': 'Course', name: '埃及十神冥想｜10分鐘引導式冥想課程', description: seo.description, provider: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, instructor: { '@type': 'Person', name: '韋德老師 黃晨維' }, url: seo.canonical, inLanguage: language, image: `${SITE_URL}/20260315_164545.jpg`, offers: { '@type': 'Offer', price: '980', priceCurrency: 'TWD', url: seo.canonical } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: language === 'en' ? 'Home' : '首頁', item: `${SITE_URL}${language === 'en' ? '/en/' : '/'}` },
+      { '@type': 'ListItem', position: 2, name: seo.h1, item: seo.canonical },
+    ] },
+  ];
+  if (pathname === '/egyptian-meditation') return [
+    { '@context': 'https://schema.org', '@type': 'Product', name: seo.h1, description: seo.description, url: seo.canonical, brand: { '@type': 'Brand', name: SITE_NAME }, offers: { '@type': 'Offer', price: '1480', priceCurrency: 'TWD', availability: 'https://schema.org/InStock', url: 'https://www.crystalfield101.com/meditation/' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: language === 'en' ? 'Home' : '首頁', item: `${SITE_URL}${language === 'en' ? '/en/' : '/'}` },
       { '@type': 'ListItem', position: 2, name: seo.h1, item: seo.canonical },
