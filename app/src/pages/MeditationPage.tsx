@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { API_BASE, checkoutApi } from "../lib/api";
+import { API_BASE, checkoutApi, publicApi } from "../lib/api";
 import { submitToEcpay } from "../lib/ecpayRedirect";
 import { useAuth } from "../contexts/AuthContext";
 import MeditationStoriesFaq from "../components/MeditationStoriesFaq";
@@ -522,8 +522,8 @@ export default function MeditationPage() {
               <h3 className="mt-2 font-serif text-xl text-[#f0d88c] sm:text-2xl">古埃及十神身心靈導航之書</h3>
               <p className="mt-3 text-[#d8d1c4]">立即解鎖完整版　NT$1,480（早鳥價 NT$1,280）</p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="/egyptian-ten-gods-preview.epub" download className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
-              <a href="/egyptian-ten-gods-preview.pdf" download className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（PDF，手機可閱讀）</a>
+              <a href="/egyptian-ten-gods-preview.epub" download onClick={() => void publicApi.track('ebook_download_epub', { path: '/meditation' })} className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
+              <a href="/egyptian-ten-gods-preview.pdf" download onClick={() => void publicApi.track('ebook_download_pdf', { path: '/meditation' })} className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（PDF，手機可閱讀）</a>
             </div>
             </div>
             <button type="button" disabled={buying} onClick={() => void buy()} className="mt-5 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#101723] shadow-lg shadow-[#d8bb78]/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0">{buying ? '付款準備中…' : '立即解鎖'}</button>

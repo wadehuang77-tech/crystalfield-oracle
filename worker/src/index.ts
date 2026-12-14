@@ -683,7 +683,7 @@ async function saveEmail(req: Request, env: Env): Promise<Response> {
   }
 }
 
-const ALLOWED_KPI_EVENTS = new Set(['page_view', 'email_submit', 'pay_success']);
+const ALLOWED_KPI_EVENTS = new Set(['page_view', 'email_submit', 'pay_success', 'ebook_download_epub', 'ebook_download_pdf']);
 
 function taipeiDateKey(date: Date): string {
   return new Date(date.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -1142,6 +1142,8 @@ async function adminRemoveAdmin(req: Request, env: Env, id: string): Promise<Res
 interface DailyBucket {
   page_view: number;
   email_submit: number;
+  ebook_download_epub: number;
+  ebook_download_pdf: number;
   pay_success: number;
   revenue: number;
   payments: PaymentDetail[];
@@ -1170,7 +1172,7 @@ const KPI_SPREAD_LABELS: Record<string, { deck_name: string; spread_name: string
 };
 
 function emptyDailyBucket(): DailyBucket {
-  return { page_view: 0, email_submit: 0, pay_success: 0, revenue: 0, payments: [] };
+  return { page_view: 0, email_submit: 0, ebook_download_epub: 0, ebook_download_pdf: 0, pay_success: 0, revenue: 0, payments: [] };
 }
 
 async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Response> {
@@ -1200,7 +1202,7 @@ async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Resp
         END) AS cnt
        FROM events
       WHERE created_at >= ?
-        AND event_type IN ('page_view', 'email_submit')
+        AND event_type IN ('page_view', 'email_submit', 'ebook_download_epub', 'ebook_download_pdf')
       GROUP BY day, event_type`
   ).bind(since).all<{ day: string; event_type: string; cnt: number }>();
 
@@ -1210,6 +1212,8 @@ async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Resp
     if (!byDay[k]) byDay[k] = emptyDailyBucket();
     if (row.event_type === 'page_view') byDay[k].page_view = row.cnt;
     else if (row.event_type === 'email_submit') byDay[k].email_submit = row.cnt;
+    else if (row.event_type === 'ebook_download_epub') byDay[k].ebook_download_epub = row.cnt;
+    else if (row.event_type === 'ebook_download_pdf') byDay[k].ebook_download_pdf = row.cnt;
   }
 
   const paidOrders = await env.DB.prepare(
@@ -1268,11 +1272,13 @@ async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Resp
     (acc, d) => ({
       page_view:     acc.page_view + d.page_view,
       email_submit:  acc.email_submit + d.email_submit,
+      ebook_download_epub: acc.ebook_download_epub + d.ebook_download_epub,
+      ebook_download_pdf: acc.ebook_download_pdf + d.ebook_download_pdf,
       pay_success:   acc.pay_success + d.pay_success,
       revenue:       acc.revenue + d.revenue,
       payments:      acc.payments.concat(d.payments),
     }),
-    { page_view: 0, email_submit: 0, pay_success: 0, revenue: 0, payments: [] as PaymentDetail[] },
+    { page_view: 0, email_submit: 0, ebook_download_epub: 0, ebook_download_pdf: 0, pay_success: 0, revenue: 0, payments: [] as PaymentDetail[] },
   );
 
   return await json(req, env, {

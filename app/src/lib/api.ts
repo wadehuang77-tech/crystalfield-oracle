@@ -711,7 +711,7 @@ export const publicApi = {
       body: { email, source },
     }),
 
-  track: (event_type: 'page_view' | 'email_submit' | 'pay_success', meta: Record<string, unknown> = {}) =>
+  track: (event_type: 'page_view' | 'email_submit' | 'pay_success' | 'ebook_download_epub' | 'ebook_download_pdf', meta: Record<string, unknown> = {}) =>
     req<{ ok: true }>('/api/track', { method: 'POST', body: { event_type, meta } }).catch(() => {
     }),
 
@@ -1128,6 +1128,8 @@ export interface DailyRow {
   date: string;
   page_view: number;
   email_submit: number;
+  ebook_download_epub: number;
+  ebook_download_pdf: number;
   pay_success: number;
   revenue: number;
   email_conversion_rate: number;

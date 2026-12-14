@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowLeft, DollarSign, Mail, TrendingUp, Users } from 'lucide-react';
+import { Activity, ArrowLeft, DollarSign, Download, Mail, TrendingUp, Users } from 'lucide-react';
 import { adminApi, type MetricsResponse, type DailyRow, type PaymentDetail } from '../lib/api';
 
 function formatPct(v: number): string {
@@ -214,7 +214,7 @@ export function AdminKpiPage() {
           <>
             <section className="mb-8">
               <h2 className="text-lg font-semibold text-blue-100/80 mb-3">今日</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
                 <Card
                   label="流量"
                   value={data.today.page_view.toLocaleString('en-US')}
@@ -245,12 +245,14 @@ export function AdminKpiPage() {
                   icon={TrendingUp}
                   accent="bg-slate-800/80"
                 />
+                <Card label="EPUB 下載" value={data.today.ebook_download_epub.toLocaleString('en-US')} icon={Download} accent="bg-amber-500/80" />
+                <Card label="PDF 下載" value={data.today.ebook_download_pdf.toLocaleString('en-US')} icon={Download} accent="bg-rose-500/80" />
               </div>
             </section>
 
             <section className="mb-8">
               <h2 className="text-lg font-semibold text-blue-100/80 mb-3">近 {days} 天合計</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
                 <Card
                   label="總流量"
                   value={data.totals.page_view.toLocaleString('en-US')}
@@ -281,6 +283,8 @@ export function AdminKpiPage() {
                   icon={TrendingUp}
                   accent="bg-slate-800/80"
                 />
+                <Card label="EPUB 下載" value={data.totals.ebook_download_epub.toLocaleString('en-US')} icon={Download} accent="bg-amber-500/80" />
+                <Card label="PDF 下載" value={data.totals.ebook_download_pdf.toLocaleString('en-US')} icon={Download} accent="bg-rose-500/80" />
               </div>
             </section>
 
