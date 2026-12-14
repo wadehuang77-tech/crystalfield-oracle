@@ -120,6 +120,9 @@ export default function MeditationPage() {
     >
   >({});
   const [message, setMessage] = useState("");
+  const [ebookEmail, setEbookEmail] = useState("");
+  const [ebookUnlocked, setEbookUnlocked] = useState(false);
+  const [ebookSubmitting, setEbookSubmitting] = useState(false);
   useEffect(() => {
     setTracks([]);
     fetch(`${API_BASE}/api/meditation/tracks`)
@@ -227,6 +230,25 @@ export default function MeditationPage() {
       setMessage(e instanceof Error ? e.message : "付款無法開始");
     } finally {
       setBuying(false);
+    }
+  };
+  const unlockEbookDownloads = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const email = ebookEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMessage("請輸入有效的 Email，才能下載試閱版電子書。");
+      return;
+    }
+    setEbookSubmitting(true);
+    setMessage("");
+    try {
+      const result = await publicApi.saveEmail(email, "meditation_ebook_download");
+      if (!result.success) throw new Error(result.message || "Email 提交失敗");
+      setEbookUnlocked(true);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "解鎖失敗，請稍後再試。");
+    } finally {
+      setEbookSubmitting(false);
     }
   };
   const card = (t: Track, i: number) => {
@@ -521,10 +543,13 @@ export default function MeditationPage() {
               <h2 className="mt-2 font-serif text-2xl text-[#fff8e8] sm:text-3xl">古埃及十神冥想完整版｜10 個引導音頻</h2>
               <h3 className="mt-2 font-serif text-xl text-[#f0d88c] sm:text-2xl">古埃及十神身心靈導航之書</h3>
               <p className="mt-3 text-[#d8d1c4]">立即解鎖完整版　NT$1,480（早鳥價 NT$1,280）</p>
-            <div className="mt-4 flex flex-wrap gap-3">
+            {user || ebookUnlocked ? <div className="mt-4 flex flex-wrap gap-3">
               <a href="/egyptian-ten-gods-preview.epub" download onClick={() => void publicApi.track('ebook_download_epub', { path: '/meditation' })} className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
               <a href="/egyptian-ten-gods-preview.pdf" download onClick={() => void publicApi.track('ebook_download_pdf', { path: '/meditation' })} className="inline-flex items-center rounded-lg border border-[#f0d88c]/45 px-4 py-2 text-sm text-[#f0d88c] transition hover:bg-[#d8bb78]/10">免費下載試閱版電子書（PDF，手機可閱讀）</a>
-            </div>
+            </div> : <form onSubmit={unlockEbookDownloads} className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <input type="email" value={ebookEmail} onChange={(event) => setEbookEmail(event.target.value)} placeholder="輸入 Email 後下載試閱版" className="min-h-11 flex-1 rounded-lg border border-[#c9a75b]/40 bg-[#071323]/70 px-4 text-sm text-[#fff8e8] placeholder:text-[#c4c9cd]/50" required />
+              <button type="submit" disabled={ebookSubmitting} className="min-h-11 rounded-lg bg-[#d8bb78] px-5 text-sm font-semibold text-[#101723] disabled:opacity-60">{ebookSubmitting ? "處理中…" : "用 Email 解鎖下載"}</button>
+            </form>}
             </div>
             <button type="button" disabled={buying} onClick={() => void buy()} className="mt-5 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#101723] shadow-lg shadow-[#d8bb78]/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:mt-0">{buying ? '付款準備中…' : '立即解鎖'}</button>
           </section>}
