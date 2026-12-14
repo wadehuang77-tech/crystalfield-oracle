@@ -1,3 +1,8 @@
+import { useState, type FormEvent, type MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { publicApi } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
+
 const meditationUrl = 'https://www.crystalfield101.com/meditation';
 const paymentUrl = 'https://www.crystalfield101.com/meditation';
 
@@ -15,6 +20,30 @@ const gods = [
 ];
 
 export default function EgyptianMeditationSalesPage() {
+  const { user } = useAuth();
+  const [ebookEmail, setEbookEmail] = useState('');
+  const [ebookUnlocked, setEbookUnlocked] = useState(false);
+  const [showEbookGate, setShowEbookGate] = useState(false);
+  const [ebookSubmitting, setEbookSubmitting] = useState(false);
+  const [ebookError, setEbookError] = useState('');
+  const unlockEbook = async (event: FormEvent) => {
+    event.preventDefault();
+    const email = ebookEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setEbookError('請輸入有效的 Email。'); return; }
+    setEbookSubmitting(true); setEbookError('');
+    try {
+      const result = await publicApi.saveEmail(email, 'meditation_ebook_download');
+      if (!result.success) throw new Error(result.message || 'Email 提交失敗');
+      setEbookUnlocked(true);
+    } catch (error) { setEbookError(error instanceof Error ? error.message : '解鎖失敗，請稍後再試。'); }
+    finally { setEbookSubmitting(false); }
+  };
+  const downloadEbook = async (event: MouseEvent<HTMLAnchorElement>, url: string, type: 'ebook_download_epub' | 'ebook_download_pdf') => {
+    event.preventDefault();
+    if (!user && !ebookUnlocked) { setShowEbookGate(true); return; }
+    await publicApi.track(type, { path: '/egyptian-meditation', email: user?.email || ebookEmail.trim().toLowerCase() });
+    window.location.href = url;
+  };
   return (
     <main className="min-h-screen bg-[#0b111b] text-[#f5ecd9]">
       <section className="relative overflow-hidden border-b border-[#c9a75b]/20 bg-[radial-gradient(circle_at_top,#46351e_0%,#151923_48%,#0b111b_100%)] px-6 py-24 text-center sm:py-32">
@@ -22,10 +51,14 @@ export default function EgyptianMeditationSalesPage() {
         <h1 className="mx-auto max-w-4xl font-serif text-4xl leading-tight text-[#fff8e8] sm:text-6xl">當你不知道自己怎麼了，先挑一位神，坐下來十分鐘。</h1>
         <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-[#d8d1c4]">古埃及十神冥想完整版｜10 個引導音頻 ＋ 身心靈導航電子書</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <a href={paymentUrl} className="rounded-xl bg-[#d8bb78] px-6 py-4 font-semibold text-[#101723] shadow-lg shadow-[#d8bb78]/15">立即解鎖完整版　早鳥價 NT$1,280（截止日期前）</a>
           <a href={meditationUrl} className="rounded-xl border border-[#d8bb78]/60 px-6 py-4 text-[#f0d88c]">先試聽哈索爾女神篇（免費）</a>
-          <a href="/egyptian-ten-gods-preview.epub" download className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
-          <a href="/egyptian-ten-gods-preview.pdf" download className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（PDF，手機可閱讀）</a>
+          <a href="/egyptian-ten-gods-preview.epub" download onClick={(event) => void downloadEbook(event, '/egyptian-ten-gods-preview.epub', 'ebook_download_epub')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
+          <a href="/egyptian-ten-gods-preview.pdf" download onClick={(event) => void downloadEbook(event, '/egyptian-ten-gods-preview.pdf', 'ebook_download_pdf')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（PDF，手機可閱讀）</a>
+          {showEbookGate && !user && !ebookUnlocked && <div className="basis-full mx-auto max-w-2xl rounded-2xl border border-[#f0d88c]/30 bg-[#111827]/75 p-5 text-left">
+            <p className="text-sm leading-6 text-[#f0d88c]">請先登入，或輸入 Email 後下載試閱版電子書。</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3"><Link to="/login" className="text-sm text-[#fff8e8] underline underline-offset-4">登入帳號</Link><span className="text-sm text-[#b8aa92]">或</span><form onSubmit={unlockEbook} className="flex min-w-[260px] flex-1 gap-2"><input type="email" value={ebookEmail} onChange={(event) => setEbookEmail(event.target.value)} placeholder="輸入 Email" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#c9a75b]/40 bg-[#071323] px-3 text-sm text-[#fff8e8]" required /><button type="submit" disabled={ebookSubmitting} className="rounded-lg bg-[#d8bb78] px-4 text-sm font-semibold text-[#101723] disabled:opacity-60">{ebookSubmitting ? '處理中…' : '解鎖下載'}</button></form></div>
+            {ebookError && <p className="mt-2 text-sm text-rose-300">{ebookError}</p>}
+          </div>}
         </div>
         <p className="mt-4 text-sm text-[#b8aa92]">早鳥價 NT$1,280</p>
       </section>
