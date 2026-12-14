@@ -1281,6 +1281,15 @@ async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Resp
     { page_view: 0, email_submit: 0, ebook_download_epub: 0, ebook_download_pdf: 0, pay_success: 0, revenue: 0, payments: [] as PaymentDetail[] },
   );
 
+  const visitorEmails = await env.DB.prepare(
+    `SELECT DISTINCT json_extract(meta, '$.email') AS email
+       FROM events
+      WHERE created_at >= ?
+        AND event_type IN ('ebook_download_epub', 'ebook_download_pdf')
+        AND json_extract(meta, '$.email') IS NOT NULL
+      ORDER BY email`
+  ).bind(since).all<{ email: string }>();
+
   return await json(req, env, {
     today: {
       ...today,
@@ -1293,6 +1302,7 @@ async function adminMetricsDaily(req: Request, env: Env, url: URL): Promise<Resp
       pay_conversion_rate:   totals.email_submit ? totals.pay_success / totals.email_submit : 0,
     },
     daily,
+    visitor_emails: (visitorEmails.results || []).map((row) => row.email).filter(Boolean),
   });
 }
 

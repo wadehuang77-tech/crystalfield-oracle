@@ -1149,6 +1149,7 @@ export interface MetricsResponse {
   today: DailyRow;
   totals: DailyRow;
   daily: DailyRow[];
+  visitor_emails: string[];
 }
 
 export type ZiweiReportSummary = { id: string; snapshot_id: string; report_type: string; period_key: string; status: string; error_code?: string | null; updated_at: string };

@@ -292,6 +292,14 @@ export function AdminKpiPage() {
               <BarChart data={data.daily} />
             </section>
 
+            <section className="mb-8 rounded-2xl border border-blue-500/20 bg-slate-900/70 p-6 shadow-lg">
+              <h3 className="font-semibold text-blue-100">訪客 Email（電子書下載）</h3>
+              <p className="mt-1 text-xs text-blue-100/50">近 {days} 天，共 {data.visitor_emails.length} 個不重複 Email</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {data.visitor_emails.length === 0 ? <span className="text-sm text-blue-100/40">尚無資料</span> : data.visitor_emails.map((email) => <span key={email} className="rounded-full border border-blue-500/20 bg-slate-950/50 px-3 py-1 text-sm text-blue-100/80">{email}</span>)}
+              </div>
+            </section>
+
             <section>
               <div className="bg-slate-900/70 border border-blue-500/20 rounded-2xl overflow-hidden">
                 <div className="px-6 py-4 border-b border-blue-500/20">
