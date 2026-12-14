@@ -2,6 +2,7 @@ import { useState, type FormEvent, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import EgyptianMeditationQuiz from '../components/EgyptianMeditationQuiz';
 
 const meditationUrl = 'https://www.crystalfield101.com/meditation';
 const paymentUrl = 'https://www.crystalfield101.com/meditation';
@@ -60,10 +61,10 @@ export default function EgyptianMeditationSalesPage() {
             {ebookError && <p className="mt-2 text-sm text-rose-300">{ebookError}</p>}
           </div>}
         </div>
-        <p className="mt-4 text-sm text-[#b8aa92]">早鳥價 NT$1,280</p>
       </section>
 
       <div className="mx-auto max-w-6xl space-y-20 px-6 py-16 sm:py-24">
+        <EgyptianMeditationQuiz />
         <section className="mx-auto max-w-3xl text-center">
           <h2 className="font-serif text-3xl text-[#fff8e8]">如果你最近是這樣</h2>
           <ul className="mt-8 space-y-3 text-left leading-8 text-[#d8d1c4]">
@@ -84,7 +85,7 @@ export default function EgyptianMeditationSalesPage() {
 
         <section className="mx-auto max-w-3xl text-center"><h2 className="font-serif text-3xl text-[#fff8e8]">每天一支音頻 ＋ 一章電子書</h2><p className="mt-5 leading-8 text-[#c4c9cd]">十天走完十位神。只有三分鐘時，一手放胸口、一手放肚子，問自己：「此刻我的身體，最想要什麼？」第一個浮現的字，就是你今天的入口。</p><a href={meditationUrl} className="mt-7 inline-flex text-[#f0d88c] underline underline-offset-4">回到冥想頁試聽 →</a></section>
 
-        <section id="pricing" className="rounded-3xl border border-[#d8bb78]/40 bg-[linear-gradient(135deg,#211b16,#111827)] p-8 text-center sm:p-12"><p className="text-xs tracking-[.3em] text-[#d8bb78]">FULL JOURNEY</p><h2 className="mt-4 font-serif text-3xl text-[#fff8e8]">古埃及十神冥想完整版</h2><p className="mt-5 text-[#b8aa92] line-through">原價 NT$2,980</p><p className="mt-1 text-5xl font-semibold text-[#f0d88c]">早鳥價 NT$1,280（截止日期前）</p><a href={paymentUrl} className="mt-8 inline-flex rounded-xl bg-[#d8bb78] px-8 py-4 font-semibold text-[#101723]">立即解鎖完整版</a><p className="mx-auto mt-6 max-w-xl text-sm leading-6 text-[#a9a69c]">音頻與練習是日常陪伴，不能取代醫療或心理協助。開車、騎車或需要專心時請勿聆聽。</p></section>
+        <section id="pricing" className="rounded-3xl border border-[#d8bb78]/40 bg-[linear-gradient(135deg,#211b16,#111827)] p-8 text-center sm:p-12"><p className="text-xs tracking-[.3em] text-[#d8bb78]">FULL JOURNEY</p><h2 className="mt-4 font-serif text-3xl text-[#fff8e8]">古埃及十神冥想完整版</h2><a href={paymentUrl} className="mt-8 inline-flex rounded-xl bg-[#d8bb78] px-8 py-4 font-semibold text-[#101723]">立即解鎖完整版</a><p className="mx-auto mt-6 max-w-xl text-sm leading-6 text-[#a9a69c]">音頻與練習是日常陪伴，不能取代醫療或心理協助。開車、騎車或需要專心時請勿聆聽。</p></section>
 
         <section className="mx-auto max-w-3xl"><h2 className="text-center font-serif text-3xl text-[#fff8e8]">常見問題</h2><div className="mt-8 space-y-3">{[['我完全沒有冥想經驗，可以聽嗎？','可以。每支音頻都從呼吸與身體放鬆開始。'],['一定要相信古埃及神明嗎？','不需要。神祇在這裡是象徵與鏡子，也可以單純當作一段靜心時光。'],['一天可以聽幾支？','建議一天一支，給自己時間感受；當天只需要某一位神時，聽一支就夠了。'],['音頻可以重複聽嗎？','可以，購買後登入會員，不限次數收聽。']].map(([q,a]) => <details key={q} className="rounded-xl border border-[#c9a75b]/20 bg-[#111827]/80"><summary className="cursor-pointer px-5 py-4 text-[#fff8e8]">{q}</summary><p className="border-t border-[#c9a75b]/15 px-5 py-4 leading-7 text-[#c4c9cd]">{a}</p></details>)}</div></section>
       </div>
