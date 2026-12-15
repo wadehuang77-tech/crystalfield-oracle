@@ -79,9 +79,33 @@ export async function adminAffiliates(req: Request, env: Env): Promise<Response>
   const [applications, commissions, settlements] = await Promise.all([
     env.DB.prepare('SELECT id,user_id,display_name,contact_email,status,review_reason,created_at,updated_at FROM affiliate_applications ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT * FROM affiliate_commissions ORDER BY created_at DESC LIMIT 500').all(),
-    env.DB.prepare('SELECT * FROM affiliate_settlements ORDER BY created_at DESC LIMIT 200').all(),
+    env.DB.prepare(`SELECT s.id settlement_id,s.affiliate_id,COALESCE(a.display_name,'') affiliate_display_name,s.period,s.amount,s.status,p.paid_at,p.method,p.note,s.created_at FROM affiliate_settlements s LEFT JOIN affiliate_applications a ON a.id=s.affiliate_id LEFT JOIN affiliate_payouts p ON p.settlement_id=s.id ORDER BY s.created_at DESC LIMIT 200`).all(),
   ]);
   return json(req, env, { applications: applications.results, commissions: commissions.results, settlements: settlements.results });
+}
+
+export async function adminMarkAffiliatePaid(req: Request, env: Env, settlementId: string): Promise<Response> {
+  const user = await readSession(req, env); if (!user || !await requireAdmin(req, env, user)) return json(req, env, { error: 'ADMIN_REQUIRED' }, { status: 403 });
+  const body = await readBody<{amount?:number;paid_at?:string;method?:string;note?:string}>(req);
+  if (!body || typeof body.amount !== 'number' || !Number.isInteger(body.amount) || body.amount <= 0 || typeof body.paid_at !== 'string' || Number.isNaN(Date.parse(body.paid_at)) || typeof body.method !== 'string' || body.method.length < 1 || body.method.length > 100 || (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 1000))) return json(req, env, { error: 'INVALID_INPUT' }, { status: 400 });
+  const settlement = await env.DB.prepare('SELECT id,amount,status FROM affiliate_settlements WHERE id=?').bind(settlementId).first<{id:string;amount:number;status:string}>();
+  if (!settlement) return json(req, env, { error: 'NOT_FOUND' }, { status: 404 });
+  if (settlement.status === 'paid') return json(req, env, { ok: true, already_paid: true });
+  if (settlement.status !== 'payable' || body.amount !== settlement.amount) return json(req, env, { error: 'SETTLEMENT_CONFLICT' }, { status: 409 });
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO affiliate_payouts (id,settlement_id,amount,paid_at,method,note,operator_id) VALUES (?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), settlement.id, body.amount, body.paid_at, body.method.trim(), body.note?.trim() || null, user.id),
+    env.DB.prepare(`UPDATE affiliate_settlements SET status='paid' WHERE id=? AND status='payable'`).bind(settlement.id),
+    env.DB.prepare(`INSERT INTO affiliate_audit_logs (id,actor_id,action,target_id,metadata_json) VALUES (?,?,?,?,?)`).bind(crypto.randomUUID(), user.id, 'affiliate_payout_completed', settlement.id, JSON.stringify({ amount: body.amount, paid_at: body.paid_at, method: body.method.trim() })),
+  ]);
+  return json(req, env, { ok: true, status: 'paid', paid_at: body.paid_at });
+}
+
+export async function adminAffiliateRemittance(req: Request, env: Env, affiliateId: string): Promise<Response> {
+  const user = await readSession(req, env); if (!user || !await requireAdmin(req, env, user)) return json(req, env, { error: 'ADMIN_REQUIRED' }, { status: 403 });
+  const row = await env.DB.prepare('SELECT id,display_name,remittance_data FROM affiliate_applications WHERE id=?').bind(affiliateId).first<{id:string;display_name:string;remittance_data:string}>();
+  if (!row) return json(req, env, { error: 'NOT_FOUND' }, { status: 404 });
+  await env.DB.prepare('INSERT INTO affiliate_audit_logs (id,actor_id,action,target_id,metadata_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(), user.id, 'affiliate_remittance_viewed', row.id, JSON.stringify({})).run();
+  return json(req, env, { display_name: row.display_name || '未提供名稱', remittance_data: row.remittance_data });
 }
 
 export async function adminReviewAffiliate(req: Request, env: Env, id: string): Promise<Response> {

@@ -11,7 +11,7 @@ import {
 import { computeEcpayCheckMac, SPREAD_CATALOG } from './ecpay';
 import { verifiedAnnualPayment } from './vedicAnnualPayment';
 import { recordPaymentEvent } from './financialLedger';
-import { affiliateMe, affiliateApply, affiliateClick, affiliateSettlement, adminAffiliates, adminReviewAffiliate, createAffiliateCommission, adminAffiliateRefund } from './affiliate';
+import { affiliateMe, affiliateApply, affiliateClick, affiliateSettlement, adminAffiliates, adminReviewAffiliate, createAffiliateCommission, adminAffiliateRefund, adminMarkAffiliatePaid, adminAffiliateRemittance } from './affiliate';
 import { checkoutResult, createOrder, getOrder } from './checkout';
 import {
   cancelMyMembership,
@@ -351,6 +351,8 @@ export default {
       if (path === '/api/admin/affiliates' && req.method === 'GET') return await adminAffiliates(req, env);
       if (path === '/api/admin/affiliates/settle' && req.method === 'POST') return await affiliateSettlement(req, env);
       if (path === '/api/admin/affiliates/refund' && req.method === 'POST') return await adminAffiliateRefund(req, env);
+      if (path.startsWith('/api/admin/affiliates/settlements/') && path.endsWith('/pay') && req.method === 'POST') return await adminMarkAffiliatePaid(req, env, decodeURIComponent(path.slice('/api/admin/affiliates/settlements/'.length, -'/pay'.length)));
+      if (path.startsWith('/api/admin/affiliates/remittance/') && req.method === 'GET') return await adminAffiliateRemittance(req, env, decodeURIComponent(path.slice('/api/admin/affiliates/remittance/'.length)));
       if (path.startsWith('/api/admin/affiliates/') && req.method === 'POST') return await adminReviewAffiliate(req, env, decodeURIComponent(path.slice('/api/admin/affiliates/'.length)));
 
       if (path.startsWith('/api/button-links/') && req.method === 'GET') {

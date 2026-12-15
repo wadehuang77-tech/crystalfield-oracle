@@ -21,6 +21,7 @@ export const affiliateApi = {
   apply: (body: { display_name: string; contact_email: string; remittance_data: string; consent: boolean }) => req('/api/affiliate/apply', { method: 'POST', body }),
   admin: () => req<{ applications: any[]; commissions: any[]; settlements: any[] }>('/api/admin/affiliates'),
   review: (id: string, status: string, reason?: string) => req('/api/admin/affiliates/' + encodeURIComponent(id), { method: 'POST', body: { status, reason } }),
+  pay: (id: string, body: { amount: number; paid_at: string; method: string; note?: string }) => req('/api/admin/affiliates/settlements/' + encodeURIComponent(id) + '/pay', { method: 'POST', body }),
 };
 import { getCheckoutLocaleFromPath } from './i18n';
 import type { MayaDaily, MayaLocale, MayaProductCode, MayaProfile, MayaReport, MayaReportEntry, MayaFeatures } from './maya';
