@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -27,6 +27,15 @@ export default function EgyptianMeditationSalesPage() {
   const [showEbookGate, setShowEbookGate] = useState(false);
   const [ebookSubmitting, setEbookSubmitting] = useState(false);
   const [ebookError, setEbookError] = useState('');
+  useEffect(() => {
+    const syncQuizUnlock = () => {
+      const unlockedEmail = localStorage.getItem('egyptian_ebook_unlocked_email');
+      if (unlockedEmail) { setEbookEmail(unlockedEmail); setEbookUnlocked(true); setShowEbookGate(false); }
+    };
+    syncQuizUnlock();
+    window.addEventListener('egyptian-ebook-unlocked', syncQuizUnlock);
+    return () => window.removeEventListener('egyptian-ebook-unlocked', syncQuizUnlock);
+  }, []);
   const unlockEbook = async (event: FormEvent) => {
     event.preventDefault();
     const email = ebookEmail.trim().toLowerCase();
@@ -35,6 +44,7 @@ export default function EgyptianMeditationSalesPage() {
     try {
       const result = await publicApi.saveEmail(email, 'meditation_ebook_download');
       if (!result.success) throw new Error(result.message || 'Email 提交失敗');
+      localStorage.setItem('egyptian_ebook_unlocked_email', email);
       setEbookUnlocked(true);
     } catch (error) { setEbookError(error instanceof Error ? error.message : '解鎖失敗，請稍後再試。'); }
     finally { setEbookSubmitting(false); }
