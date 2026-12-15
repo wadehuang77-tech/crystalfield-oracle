@@ -33,6 +33,7 @@ import {
   unauthorized,
   validEmail,
 } from './utils';
+import { attributeAffiliateOrder } from './affiliate';
 
 interface OrderPick {
   card_key: string;
@@ -241,6 +242,7 @@ export async function createOrder(req: Request, env: Env): Promise<Response> {
     env.JWT_SECRET,
     ORDER_TOKEN_SEC,
   );
+  await attributeAffiliateOrder(req, env, orderId, user?.id ?? null);
 
   if (shouldAdminInstantUnlock) {
     if (!user) {

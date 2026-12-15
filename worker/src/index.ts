@@ -10,6 +10,8 @@ import {
 } from './cards';
 import { computeEcpayCheckMac, SPREAD_CATALOG } from './ecpay';
 import { verifiedAnnualPayment } from './vedicAnnualPayment';
+import { recordPaymentEvent } from './financialLedger';
+import { affiliateMe, affiliateApply, affiliateClick, affiliateSettlement, adminAffiliates, adminReviewAffiliate, createAffiliateCommission, adminAffiliateRefund } from './affiliate';
 import { checkoutResult, createOrder, getOrder } from './checkout';
 import {
   cancelMyMembership,
@@ -343,6 +345,13 @@ export default {
         return json(req, env, { error: '免費次數會在登入後的塔羅占卜流程中自動計算', code: 'TAROT_FREE_QUOTA_RETIRED' }, { status: 410 });
       }
       if (path === '/api/cards/free-unlock-energy-scan' && req.method === 'POST') return await freeUnlockEnergyScan(req, env);
+      if (path === '/api/affiliate/me' && req.method === 'GET') return await affiliateMe(req, env);
+      if (path === '/api/affiliate/apply' && req.method === 'POST') return await affiliateApply(req, env);
+      if (path.startsWith('/api/affiliate/click/') && req.method === 'GET') return await affiliateClick(req, env, decodeURIComponent(path.slice('/api/affiliate/click/'.length)));
+      if (path === '/api/admin/affiliates' && req.method === 'GET') return await adminAffiliates(req, env);
+      if (path === '/api/admin/affiliates/settle' && req.method === 'POST') return await affiliateSettlement(req, env);
+      if (path === '/api/admin/affiliates/refund' && req.method === 'POST') return await adminAffiliateRefund(req, env);
+      if (path.startsWith('/api/admin/affiliates/') && req.method === 'POST') return await adminReviewAffiliate(req, env, decodeURIComponent(path.slice('/api/admin/affiliates/'.length)));
 
       if (path.startsWith('/api/button-links/') && req.method === 'GET') {
         return await getPublicButtonLink(
@@ -1058,9 +1067,12 @@ async function adminDeleteOrder(req: Request, env: Env, id: string): Promise<Res
   if (r instanceof Response) return r;
   if (!id) return await badRequest(req, env, 'order id required');
 
-  const exists = await env.DB.prepare('SELECT id FROM orders WHERE id = ?')
-    .bind(id).first<{ id: string }>();
+  const exists = await env.DB.prepare('SELECT id, status FROM orders WHERE id = ?')
+    .bind(id).first<{ id: string; status: string }>();
   if (!exists) return await json(req, env, { error: '訂單不存在' }, { status: 404 });
+  if (exists.status === 'paid' || await env.DB.prepare('SELECT 1 FROM payment_ledger WHERE order_id = ? LIMIT 1').bind(id).first()) {
+    return await json(req, env, { error: '已付款或已有財務紀錄的訂單不可刪除' }, { status: 409 });
+  }
 
   await env.DB.prepare('DELETE FROM orders WHERE id = ?').bind(id).run();
   return await json(req, env, { ok: true });
@@ -1077,9 +1089,11 @@ async function adminBulkDeleteOrders(req: Request, env: Env): Promise<Response> 
   if (ids.length === 0) return await badRequest(req, env, 'ids 為空');
   if (ids.length > 500) return await badRequest(req, env, '單次最多刪除 500 筆');
 
-  const stmts = ids.map((id) =>
-    env.DB.prepare('DELETE FROM orders WHERE id = ?').bind(id),
-  );
+  const protectedRows = await env.DB.prepare(`SELECT id FROM orders WHERE id IN (${ids.map(() => '?').join(',')}) AND (status = 'paid' OR EXISTS (SELECT 1 FROM payment_ledger l WHERE l.order_id = orders.id))`).bind(...ids).all<{ id: string }>();
+  const protectedIds = new Set(protectedRows.results.map(row => row.id));
+  const deletableIds = ids.filter(id => !protectedIds.has(id));
+  if (deletableIds.length === 0) return await json(req, env, { ok: true, deleted: 0, failed: ids.length, protected: ids.length });
+  const stmts = deletableIds.map((id) => env.DB.prepare('DELETE FROM orders WHERE id = ?').bind(id));
   let deleted = 0;
   let failed = 0;
   try {
@@ -1091,7 +1105,7 @@ async function adminBulkDeleteOrders(req: Request, env: Env): Promise<Response> 
   } catch (e) {
     return await serverError(req, env, e);
   }
-  return await json(req, env, { ok: true, deleted, failed });
+  return await json(req, env, { ok: true, deleted, failed: failed + protectedIds.size, protected: protectedIds.size });
 }
 
 async function adminListAdmins(req: Request, env: Env): Promise<Response> {
@@ -1484,6 +1498,8 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
         return new Response('0|DB write failed', { status: 500, headers: { 'Content-Type': 'text/plain' } });
       }
     }
+    await recordPaymentEvent(env, order.id, 'payment_succeeded', order.amount, `ecpay:success:${order.id}:${params.TradeNo ?? 'unknown'}`, params.TradeNo, params);
+    await createAffiliateCommission(env, order.id, order.amount, params.TradeNo ?? order.id).catch(() => {});
 
     // Grant bundle credits or numerology access after successful payment
     if (order.user_id) {
@@ -1530,6 +1546,7 @@ async function ecpayWebhook(req: Request, env: Env): Promise<Response> {
       } catch {
         return new Response('0|DB write failed', { status: 500, headers: { 'Content-Type': 'text/plain' } });
       }
+      await recordPaymentEvent(env, order.id, 'payment_failed', order.amount, `ecpay:failed:${order.id}:${params.TradeNo ?? 'unknown'}`, params.TradeNo, params).catch(() => {});
     }
   }
 

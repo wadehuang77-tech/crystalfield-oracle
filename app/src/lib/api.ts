@@ -14,6 +14,14 @@ export const vedicAnnualApi = {
   previews: (language:string,signal?:AbortSignal) => req<{previews:VedicAnnualPreview[]}>('/api/vedic-astrology/annual/previews',{query:{language},signal}),
   preview: (id:string,language:string,signal?:AbortSignal) => req<VedicAnnualPreview>(`/api/vedic-astrology/annual/previews/${encodeURIComponent(id)}`,{query:{language},signal}),
 };
+
+export const affiliateApi = {
+  capture: (code: string) => req(`/api/affiliate/click/${encodeURIComponent(code)}`),
+  me: () => req<{ application: any; code: string | null; link: string | null; summary: any; commissions: any[] }>('/api/affiliate/me'),
+  apply: (body: { display_name: string; contact_email: string; remittance_data: string; consent: boolean }) => req('/api/affiliate/apply', { method: 'POST', body }),
+  admin: () => req<{ applications: any[]; commissions: any[]; settlements: any[] }>('/api/admin/affiliates'),
+  review: (id: string, status: string) => req('/api/admin/affiliates/' + encodeURIComponent(id), { method: 'POST', body: { status } }),
+};
 import { getCheckoutLocaleFromPath } from './i18n';
 import type { MayaDaily, MayaLocale, MayaProductCode, MayaProfile, MayaReport, MayaReportEntry, MayaFeatures } from './maya';
 import type { MayaCheckoutForm } from './mayaCheckout';

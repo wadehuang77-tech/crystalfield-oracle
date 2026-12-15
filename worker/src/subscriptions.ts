@@ -10,6 +10,7 @@ import {
   readSession,
   unauthorized,
 } from './utils';
+import { reconcileSubscriptionCommission } from './affiliate';
 import { isTarotSubscriptionPlan, TAROT_SUBSCRIPTION, TAROT_SUBSCRIPTION_PLAN_IDS, tarotSubscriptionPlan } from './tarotCatalog';
 
 export const TAROT_SUBSCRIPTION_ITEM_ID = TAROT_SUBSCRIPTION.id;
@@ -581,6 +582,7 @@ export async function handleMembershipRecurringCallback(env: Env, params: Record
     update,
     event,
   ]);
+  if (rtnCode === '1') await reconcileSubscriptionCommission(env, row.merchant_trade_no, row.amount, params.TradeNo ?? idempotencyKey).catch(() => {});
 }
 
 export async function tarotPeriodReturn(req: Request, env: Env): Promise<Response> {

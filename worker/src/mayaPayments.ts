@@ -5,6 +5,8 @@ import { MAYA_RELATIONSHIP_PRODUCT } from '../../app/src/lib/mayaRelationship';
 import { isAllowedOrigin, json, PayloadTooLargeError, readBody, readSession, requireAdmin, type Env } from './utils';
 import { mayaFeatures } from './mayaFeatures';
 import { MAYA_ANNUAL_PRODUCT, annualSnapshot } from '../../app/src/lib/mayaAnnual';
+import { recordPaymentEvent } from './financialLedger';
+import { createAffiliateCommission, reverseAffiliateCommission } from './affiliate';
 
 export const MAYA_STAGE_ENDPOINT = 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5';
 class SandboxError extends Error {
@@ -217,12 +219,15 @@ export async function routeMayaPayment(req: Request, env: Env, production: boole
         const saved = await env.DB.prepare('SELECT status, ecpay_trade_no FROM orders WHERE id = ?')
           .bind(order.order_id).first<{ status: string; ecpay_trade_no: string }>();
         if (saved?.status !== 'paid' || saved.ecpay_trade_no !== fields.TradeNo) throw new SandboxError(409, 'PAYMENT_STATE_CONFLICT');
+        await recordPaymentEvent(env, order.order_id, 'payment_succeeded', order.amount, `maya:success:${order.order_id}:${fields.TradeNo}`, fields.TradeNo, fields);
+        await createAffiliateCommission(env, order.order_id, order.amount, fields.TradeNo).catch(() => {});
       } else {
         await env.DB.batch([
           env.DB.prepare(`UPDATE orders SET status = 'failed', updated_at = datetime('now') WHERE id = ? AND item_type = ? AND status = 'pending'`)
             .bind(order.order_id, config.type),
           ...(production ? [env.DB.prepare(`UPDATE ${table} SET payment_state='failed' WHERE order_id=? AND payment_state='pending'`).bind(order.order_id)] : []),
         ]);
+        await recordPaymentEvent(env, order.order_id, 'payment_failed', order.amount, `maya:failed:${order.order_id}:${fields.TradeNo ?? 'unknown'}`, fields.TradeNo, fields);
       }
       console.info(JSON.stringify({ event: production ? 'maya_payment_callback' : 'maya_sandbox_callback', outcome: fields.RtnCode === '1' ? 'verified_success' : 'verified_failure' }));
       return new Response('1|OK', { headers: { 'Cache-Control': 'no-store' } });
@@ -251,6 +256,8 @@ export async function routeMayaPayment(req: Request, env: Env, production: boole
         env.DB.prepare("UPDATE orders SET status=?,updated_at=datetime('now') WHERE id=? AND item_type='maya' AND status='paid'").bind(body.action, order.order_id),
         env.DB.prepare(`UPDATE ${entitlementTable(order.product_code)} SET status='revoked' WHERE order_id=?`).bind(order.order_id),
       ]);
+      await recordPaymentEvent(env, order.order_id, 'refund', order.amount, `maya:refund:${body.reference}`, body.reference, body);
+      await reverseAffiliateCommission(env, order.order_id, body.reference, order.amount).catch(() => {});
       // Records an already verified external refund/revocation; does not send money.
       return respond({ adjusted: true, status: body.action });
     }

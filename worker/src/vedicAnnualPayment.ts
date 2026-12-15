@@ -2,6 +2,7 @@ import type { Env,SessionUser } from './utils';
 import { buildAioCheckOutForm,makeMerchantTradeNo } from './ecpay';
 import { VedicAnnualError,annualReportFacts } from './vedicAnnualCalculation';
 import type { VedicAnnualFacts } from '../../app/src/lib/vedicAnnual';
+import { createAffiliateCommission } from './affiliate';
 
 export async function annualCheckout(req:Request,env:Env,caseId:string,user:SessionUser,en:boolean) {
   const row=await env.DB.prepare('SELECT calculation_json FROM vedic_annual_cases WHERE id=? AND user_id=?').bind(caseId,user.id).first<{calculation_json:string}>();
@@ -54,5 +55,6 @@ export async function verifiedAnnualPayment(env:Env,params:Record<string,string>
     env.DB.prepare(`INSERT OR IGNORE INTO vedic_annual_entitlements(case_id,user_id,order_id,amount,status,source)
       SELECT ?,?,?,599,'active','verified_payment' WHERE EXISTS(SELECT 1 FROM orders WHERE id=? AND status='paid' AND ecpay_trade_no=?)`).bind(row.case_id,row.user_id,orderId,orderId,params.TradeNo),
   ]);
+  await createAffiliateCommission(env, orderId, 599, params.TradeNo).catch(() => {});
   return new Response('1|OK');
 }

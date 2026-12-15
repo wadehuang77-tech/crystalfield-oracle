@@ -54,6 +54,9 @@ import ShortVideoCoursePage from './pages/ShortVideoCoursePage';
 import BlogPage from './pages/BlogPage';
 import BlogArticlePage from './pages/BlogArticlePage';
 import EgyptianMeditationSalesPage from './pages/EgyptianMeditationSalesPage';
+import AffiliatePage from './pages/AffiliatePage';
+import AdminAffiliatesPage from './pages/AdminAffiliatesPage';
+import { affiliateApi } from './lib/api';
 
 // Admin pages are not part of the public first load, so each is split into its own chunk.
 const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
@@ -111,6 +114,7 @@ const routeConfig = [
   { path: '/admin/meditation', element: <ProtectedRoute><AdminMeditationPage /></ProtectedRoute> },
   { path: '/admin/blog', element: <ProtectedRoute><AdminBlogPage /></ProtectedRoute> },
   { path: '/admin/reviews', element: <ProtectedRoute><AdminReviewsPage /></ProtectedRoute> },
+  { path: '/admin/affiliates', element: <ProtectedRoute><AdminAffiliatesPage /></ProtectedRoute> },
   { path: '/tarot', element: <TarotPage /> },
   { path: '/tarot-single', element: <TarotSinglePage /> },
   { path: '/lightworker', element: <><LightworkerPage /><ReviewHomeSection source="tarot" referenceId="lightworker" title="光行者神諭使用者評價" /></> },
@@ -126,6 +130,8 @@ const routeConfig = [
   { path: '/osho/three', element: <><OshoThreePage /><ReviewHomeSection source="tarot" referenceId="osho" title="奧修禪卡使用者評價" /></> },
   { path: '/checkout/return', element: <CheckoutReturnPage /> },
   { path: '/membership', element: <ProtectedRoute><MembershipPage /></ProtectedRoute> },
+  { path: '/admin/affiliate', element: <ProtectedRoute><AffiliatePage /></ProtectedRoute> },
+  { path: '/affiliate', element: <Navigate to="/admin" replace /> },
   { path: '/numerology', element: <><NumerologyPage /><ReviewHomeSection source="numerology" /></> },
   { path: '/human-design', element: <><HumanDesignPage /><ReviewHomeSection source="human-design" /></> },
   { path: '/human-design/types', element: <HumanDesignArticlePage slug="types" /> },
@@ -222,6 +228,11 @@ function LegacyAuthRedirect() {
 function RouterBody() {
   usePageViewTracking();
   const location = useLocation();
+
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get('ref');
+    if (code && /^[A-Za-z0-9_-]{4,40}$/.test(code)) affiliateApi.capture(code).catch(() => {});
+  }, [location.search]);
 
   useEffect(() => startRoutePrefetch({
     resolve: prefetchablePreloadsForPath,
