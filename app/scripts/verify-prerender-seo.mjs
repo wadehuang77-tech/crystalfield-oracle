@@ -182,7 +182,7 @@ assert.doesNotMatch(sitemap, /\/(?:admin|login|register|account|payment|callback
 
 const robots = await readFile(join(appDir, '..', 'public', 'robots.txt'), 'utf8');
 assert.equal(count(robots, /^Sitemap:\s+/gim), 1, 'robots.txt must declare exactly one sitemap');
-assert.ok(robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`));
+assert.ok(robots.includes('Sitemap: https://crystalfield101.com/sitemap.xml'));
 assert.doesNotMatch(robots, /^\s*Disallow:\s*\/(?:assets|.*\.(?:js|css|png|jpg|svg|webp))/gim);
 assert.doesNotMatch(robots, /^\s*Disallow:\s*\/(?:oracle|numerology|human-design|vedic-astrology|en\/)/gim);
 

@@ -1,89 +1,94 @@
-# 晶域心語 — robots.txt
-#
-# 一般搜尋引擎可以收錄首頁與牌組介紹頁
-# 但抽牌頁、解讀內容、後台、驗證頁、付費內容不要擷取
+# 晶域心語公開內容抓取規則
+# 公開頁面允許搜尋引擎與 AI 爬蟲讀取；僅限制後台、API、付款與會員隱私路徑。
 
 User-agent: *
 Allow: /
-Allow: /tarot
-Allow: /lightworker
-Allow: /unicorns
-Allow: /dragons
-Allow: /egyptian-gods
-Allow: /work-your-light
-Allow: /osho
-Allow: /numerology
-Allow: /human-design
-Allow: /maya-calendar
-Allow: /en/maya-calendar
-Allow: /human-design/types
-Allow: /human-design/generator
-Allow: /human-design/manifesting-generator
-Allow: /human-design/projector
-Allow: /human-design/manifestor
-Allow: /human-design/reflector
-Allow: /human-design/authority
-Allow: /human-design/profile
-Allow: /human-design/birth-time
-Allow: /vedic-astrology
-Allow: /vedic-astrology/*
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
 
-# 抽牌與深度解讀頁由頁面 metadata 設定 noindex, follow
-
-# 後台
-Disallow: /admin
-Disallow: /admin/*
-
-# 驗證流程
-Disallow: /auth
-
-# 結帳回傳頁（內含 order_id，不要被搜尋引擎收錄）
-Disallow: /checkout/*
-
-# 任何 API
-Disallow: /api/*
-
-# 已知爬蟲訓練 / 內容抄襲類 bot 全擋
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ChatGPT-User
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: anthropic-ai
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: Claude-Web
-Disallow: /
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
 
 User-agent: Google-Extended
-Disallow: /
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
 
-User-agent: Bytespider
-Disallow: /
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /account/
+Disallow: /dashboard/
+Disallow: /checkout/
 
-User-agent: Amazonbot
-Disallow: /
-
-User-agent: AhrefsBot
-Disallow: /
-
-User-agent: SemrushBot
-Disallow: /
-
-User-agent: DotBot
-Disallow: /
-
-User-agent: MJ12bot
-Disallow: /
-
-Sitemap: https://www.crystalfield101.com/sitemap.xml
+Sitemap: https://crystalfield101.com/sitemap.xml
