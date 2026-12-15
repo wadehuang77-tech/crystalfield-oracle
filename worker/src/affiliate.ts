@@ -77,7 +77,7 @@ export async function affiliateApply(req: Request, env: Env): Promise<Response> 
 export async function adminAffiliates(req: Request, env: Env): Promise<Response> {
   const user = await readSession(req, env); if (!user || !await requireAdmin(req, env, user)) return json(req, env, { error: 'ADMIN_REQUIRED' }, { status: 403 });
   const [applications, commissions, settlements] = await Promise.all([
-    env.DB.prepare('SELECT id,user_id,display_name,contact_email,status,created_at,updated_at FROM affiliate_applications ORDER BY created_at DESC').all(),
+    env.DB.prepare('SELECT id,user_id,display_name,contact_email,status,review_reason,created_at,updated_at FROM affiliate_applications ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT * FROM affiliate_commissions ORDER BY created_at DESC LIMIT 500').all(),
     env.DB.prepare('SELECT * FROM affiliate_settlements ORDER BY created_at DESC LIMIT 200').all(),
   ]);
