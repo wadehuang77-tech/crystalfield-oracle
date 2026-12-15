@@ -20,7 +20,7 @@ export const affiliateApi = {
   me: () => req<{ application: any; code: string | null; link: string | null; summary: any; commissions: any[] }>('/api/affiliate/me'),
   apply: (body: { display_name: string; contact_email: string; remittance_data: string; consent: boolean }) => req('/api/affiliate/apply', { method: 'POST', body }),
   admin: () => req<{ applications: any[]; commissions: any[]; settlements: any[] }>('/api/admin/affiliates'),
-  review: (id: string, status: string) => req('/api/admin/affiliates/' + encodeURIComponent(id), { method: 'POST', body: { status } }),
+  review: (id: string, status: string, reason?: string) => req('/api/admin/affiliates/' + encodeURIComponent(id), { method: 'POST', body: { status, reason } }),
 };
 import { getCheckoutLocaleFromPath } from './i18n';
 import type { MayaDaily, MayaLocale, MayaProductCode, MayaProfile, MayaReport, MayaReportEntry, MayaFeatures } from './maya';

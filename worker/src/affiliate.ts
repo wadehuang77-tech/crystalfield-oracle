@@ -59,7 +59,7 @@ export async function affiliateSettlement(req: Request, env: Env): Promise<Respo
 
 export async function affiliateMe(req: Request, env: Env): Promise<Response> {
   const user = await readSession(req, env); if (!user) return json(req, env, { error: 'LOGIN_REQUIRED' }, { status: 401 });
-  const application = await env.DB.prepare('SELECT id,display_name,contact_email,status,created_at,updated_at FROM affiliate_applications WHERE user_id=?').bind(user.id).first();
+  const application = await env.DB.prepare('SELECT id,display_name,contact_email,status,review_reason,created_at,updated_at FROM affiliate_applications WHERE user_id=?').bind(user.id).first();
   const code = await env.DB.prepare('SELECT code FROM affiliate_codes WHERE user_id=? AND active=1').bind(user.id).first<{code:string}>();
   const summary = await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN status IN ('pending','eligible','payable') THEN commission_amount-reversed_amount ELSE 0 END),0) total, COUNT(*) orders FROM affiliate_commissions WHERE affiliate_id=(SELECT id FROM affiliate_applications WHERE user_id=?)`).bind(user.id).first();
   const commissions = await env.DB.prepare(`SELECT order_id,net_amount,commission_amount,status,eligible_at,created_at FROM affiliate_commissions WHERE affiliate_id=(SELECT id FROM affiliate_applications WHERE user_id=?) ORDER BY created_at DESC LIMIT 100`).bind(user.id).all();
@@ -86,9 +86,9 @@ export async function adminAffiliates(req: Request, env: Env): Promise<Response>
 
 export async function adminReviewAffiliate(req: Request, env: Env, id: string): Promise<Response> {
   const user = await readSession(req, env); if (!user || !await requireAdmin(req, env, user)) return json(req, env, { error: 'ADMIN_REQUIRED' }, { status: 403 });
-  const body = await readBody<{status?: string}>(req); if (!body || !validStatus.has(String(body.status))) return json(req, env, { error: 'INVALID_STATUS' }, { status: 400 });
+  const body = await readBody<{status?: string;reason?: string}>(req); if (!body || !validStatus.has(String(body.status)) || (body.reason !== undefined && (typeof body.reason !== 'string' || body.reason.length > 1000))) return json(req, env, { error: 'INVALID_STATUS' }, { status: 400 });
   const app = await env.DB.prepare('SELECT id,user_id FROM affiliate_applications WHERE id=?').bind(id).first<{id:string;user_id:string}>(); if (!app) return json(req, env, { error: 'NOT_FOUND' }, { status: 404 });
-  await env.DB.prepare('UPDATE affiliate_applications SET status=?,reviewed_by=?,reviewed_at=datetime(\'now\'),updated_at=datetime(\'now\') WHERE id=?').bind(body.status, user.id, id).run();
+  await env.DB.prepare('UPDATE affiliate_applications SET status=?,review_reason=?,reviewed_by=?,reviewed_at=datetime(\'now\'),updated_at=datetime(\'now\') WHERE id=?').bind(body.status, body.reason?.trim() || null, user.id, id).run();
   if (body.status === 'approved') await env.DB.prepare(`INSERT OR IGNORE INTO affiliate_codes (id,affiliate_id,user_id,code) VALUES (?,?,?,?)`).bind(crypto.randomUUID(), id, app.user_id, `CF${crypto.randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase()}`).run();
   if (body.status !== 'approved') await env.DB.prepare('UPDATE affiliate_codes SET active=0 WHERE affiliate_id=?').bind(id).run();
   await env.DB.prepare('INSERT INTO affiliate_audit_logs (id,actor_id,action,target_id,metadata_json) VALUES (?,?,?,?,?)').bind(crypto.randomUUID(), user.id, `affiliate_${body.status}`, id, JSON.stringify({})).run();

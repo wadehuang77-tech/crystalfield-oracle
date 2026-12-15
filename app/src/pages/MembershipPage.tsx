@@ -192,6 +192,15 @@ export default function MembershipPage() {
                 <h2 className="text-xl text-amber-100">紫微斗數報告</h2>
                 {ziweiReports.length === 0 ? <p className="mt-3 text-sm text-amber-200/60">尚無可回看的紫微報告。</p> : <div className="mt-3 space-y-3">{ziweiReports.map(report => <div key={report.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-slate-900/40 p-4"><div><p className="text-amber-100">{report.report_type}｜{report.period_key}</p><p className="text-xs text-amber-200/60">狀態：{report.status}</p></div>{report.status === 'failed' && <button onClick={() => retryZiwei(report.id)} className="rounded-lg bg-amber-600 px-3 py-2 text-sm">重試</button>}</div>)}</div>}
               </div>
+              <div className="mt-8 border-t border-amber-500/20 pt-6">
+                <h2 className="text-xl text-amber-100">分潤計畫</h2>
+                <p className="mt-2 text-sm leading-relaxed text-amber-200/70">
+                  分享 CrystalField101 的付費服務，推薦好友完成有效訂單後，可依分潤規則獲得佣金。
+                </p>
+                <Link to="/admin/affiliate" className="mt-4 inline-flex rounded-xl bg-amber-600 px-5 py-3 text-sm text-white hover:bg-amber-500">
+                  申請加入分潤計畫
+                </Link>
+              </div>
             </>
           )}
         </div>
