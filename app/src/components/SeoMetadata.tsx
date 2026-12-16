@@ -129,6 +129,14 @@ const BASE_PUBLIC_SEO: Record<string, SeoConfig> = {
     h1: '埃及十神冥想',
     intro: '以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己。',
   },
+  '/blog': {
+    title: '晶域心語部落格｜自我探索、冥想與內容實作',
+    description: '閱讀晶域心語關於自我探索、冥想、命理工具與內容實作的文章，從理解當下開始，整理出更清楚的下一步。',
+    canonical: 'https://www.crystalfield101.com/blog/',
+    h1: '晶域心語部落格',
+    intro: '整理自我探索、冥想、命理工具與內容實作，陪你把問題整理成更清楚的下一步。',
+    articleSection: '晶域心語部落格',
+  },
   '/egyptian-meditation': {
     title: '古埃及十神冥想完整版｜10 個引導音頻與身心靈導航電子書｜晶域心語',
     description: '古埃及十神冥想完整版，包含 10 個約 10 分鐘引導音頻、埃及十神身心靈導航電子書與情境選神指南，陪你從呼吸、身體與神話象徵回到自己。',
@@ -179,7 +187,7 @@ export const PUBLIC_SEO: Record<string, SeoConfig> = {
   ...BASE_PUBLIC_SEO,
   ...Object.fromEntries(blogArticles.map((article) => [`/blog/${article.slug}`, {
     title: `${article.title}｜Vibe Coding 實戰部落格`, description: article.description,
-    canonical: `https://wadevibecoding.com/blog/${article.slug}/`, h1: article.title, intro: article.description, articleSection: 'Vibe Coding 實戰部落格',
+    canonical: `https://www.crystalfield101.com/blog/${article.slug}/`, h1: article.title, intro: article.description, articleSection: '晶域心語部落格',
   }])),
   ...Object.fromEntries(Object.entries(numerologyArticles).map(([slug, article]) => [`/numerology/${slug}`, {
     title: article.title, description: article.description, h1: article.h1, intro: article.intro,

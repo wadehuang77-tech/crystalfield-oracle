@@ -1012,10 +1012,10 @@ export const adminApi = {
   deleteBlogPost: (id: string) => req<{ ok: true }>(`/api/admin/blog/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
 
-export interface BlogPostInput { title: string; slug?: string; description: string; content: string; status: 'draft' | 'published' }
+export interface BlogPostInput { title: string; slug?: string; description: string; content: string; category: string; coverImageUrl: string; youtubeUrl: string; seoTitle: string; seoDescription: string; status: 'draft' | 'published' }
 export interface AdminBlogPost extends BlogPostInput { id: string; slug: string; publishedAt: string | null; createdAt: string; updatedAt: string }
 export const blogApi = {
-  list: () => req<{ posts: AdminBlogPost[] }>('/api/blog'),
+  list: (page = 1, category = '') => req<{ posts: AdminBlogPost[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>('/api/blog', { query: { page, category } }),
   get: (slug: string) => req<{ post: AdminBlogPost }>(`/api/blog/${encodeURIComponent(slug)}`),
 };
 

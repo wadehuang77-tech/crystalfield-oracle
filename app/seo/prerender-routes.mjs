@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const readArticleSlugs = (fileName) => Object.keys(JSON.parse(
   readFileSync(fileURLToPath(new URL(`../src/data/${fileName}`, import.meta.url)), 'utf8'),
 ));
+const readBlogSlugs = () => [...readFileSync(fileURLToPath(new URL('../src/data/blogArticles.ts', import.meta.url)), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
 
 const publicLandingSlugs = [
   'maya-calendar',
@@ -25,6 +26,7 @@ const numerologyArticleSlugs = readArticleSlugs('numerology/articles.json');
 const humanDesignArticleContent = JSON.parse(readFileSync(fileURLToPath(new URL('../src/data/human-design/articles.json', import.meta.url)), 'utf8'));
 const humanDesignArticleSlugs = readArticleSlugs('human-design/articles.json');
 const vedicArticleSlugs = readArticleSlugs('vedic-astrology/articles.json');
+const blogSlugs = readBlogSlugs();
 
 const bilingualPaths = [
   { zh: '', en: 'en' },
@@ -37,6 +39,7 @@ export const prerenderRoutes = [
     { path: zh, language: 'zh-Hant', alternatePath: en },
     { path: en, language: 'en', alternatePath: zh },
   ]),
+  { path: 'blog', language: 'zh-Hant' },
   ...humanDesignArticleSlugs.map((slug) => ({
     path: `human-design/${slug}`,
     language: 'zh-Hant',
@@ -48,6 +51,7 @@ export const prerenderRoutes = [
     path: `vedic-astrology/${slug}`,
     language: 'zh-Hant',
   })),
+  ...blogSlugs.map((slug) => ({ path: `blog/${slug}`, language: 'zh-Hant' })),
 ];
 
 export const siteUrl = 'https://www.crystalfield101.com';

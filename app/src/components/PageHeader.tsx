@@ -144,6 +144,7 @@ export default function PageHeader() {
               {backLabel}
             </button>
           )}
+          {!isHome && <Link to="/blog" style={{ color: '#a5f3fc', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>部落格</Link>}
           {normalizedPath === '/meditation/high-priest' && (
             <Link
               to="/meditation"

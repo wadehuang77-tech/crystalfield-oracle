@@ -49,6 +49,7 @@ const { mayaSeoContent, mayaMemberSeo, mayaSeoStructuredData } = await vite.ssrL
 const { numerologyHome, numerologyArticles, numerologyStructuredData } = await vite.ssrLoadModule('/src/lib/numerologySeo.ts');
 const { humanDesignEnglishDescription, humanDesignHome, humanDesignStructuredData } = await vite.ssrLoadModule('/src/lib/humanDesignSeo.ts');
 const { chakraSeo, chakraStructuredData } = await vite.ssrLoadModule('/src/lib/chakraSeo.ts');
+const { blogArticles } = await vite.ssrLoadModule('/src/data/blogArticles.ts');
 const normalizeRoutePath = (path) => {
   const normalized = `/${path.replace(/^\/+|\/+$/g, '')}`;
   return normalized === '/' ? '/' : `${normalized}/`;
@@ -80,6 +81,7 @@ const pages = [
   ['meditation', '埃及十神冥想｜哈索爾女神冥想免費試聽｜晶域心語', '跟著哈索爾女神走進古埃及神殿，在引導冥想中感受愛與喜悅，把溫柔留給自己。免費完整試聽哈索爾女神篇，並探索晶域心語的埃及十神冥想系列。', '埃及十神冥想', '以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己。'],
   ['meditation/high-priest', '埃及金字塔冥想｜古埃及神廟引導冥想・免費試聽｜晶域心語', '跟著韋德老師的引導，走進古埃及金字塔與神廟的意象，透過呼吸、聲音與想像，留一段時間靜心與自我覺察。提供 2 段免費試聽與 6 段付費冥想。', '埃及金字塔及古埃及神廟冥想', '走進古埃及神聖空間，進行一場跨越時空的靈魂深層淨化。'],
   ['chakra-test', chakraSeo.title, chakraSeo.description, chakraSeo.h1, chakraSeo.intro],
+  ['blog', '晶域心語部落格｜自我探索、冥想與內容實作', '閱讀晶域心語關於自我探索、冥想、命理工具與內容實作的文章，從理解當下開始，整理出更清楚的下一步。', '晶域心語部落格', '整理自我探索、冥想、命理工具與內容實作，陪你把問題整理成更清楚的下一步。'],
 ];
 for (const [slug, article] of Object.entries(numerologyArticles)) {
   pages.push([`numerology/${slug}`, article.title, article.description, article.h1, article.intro]);
@@ -92,6 +94,9 @@ for (const [slug, article] of Object.entries(articleData)) {
     article.h1,
     article.intro,
   ]);
+}
+for (const article of blogArticles) {
+  pages.push([`blog/${article.slug}`, article.title, article.description, article.title, article.description]);
 }
 for (const [slug, article] of Object.entries(vedicArticleData)) {
   pages.push([`vedic-astrology/${slug}`, article.title, article.description, article.h1, article.summary]);
