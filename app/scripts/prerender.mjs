@@ -98,6 +98,22 @@ for (const [slug, article] of Object.entries(articleData)) {
 for (const article of blogArticles) {
   pages.push([`blog/${article.slug}`, article.title, article.description, article.title, article.description]);
 }
+const additionalBlogSeo = [
+  ['free-online-tarot-oracle-guide', '免費線上塔羅占卜準嗎？7 大牌卡解析與提問技巧，找到人生卡點答案', '免費線上塔羅與神諭卡提問技巧，從自我覺察找到人生方向。'],
+  ['human-design-beginners-guide', '人類圖是什麼？3 分鐘看懂你的類型、人生角色與決策權威', '初學者人類圖指南：了解類型、內在權威與人生角色。'],
+  ['numerology-life-path-numbers', '生命靈數 1～9 號人完整解析：你的天賦優勢、隱藏課題與流年運勢', '生命靈數 1 到 9 號解析，從天賦與課題開始認識自己。'],
+  ['seven-chakras-balance-test', '最近總覺得累、情緒卡住？七脈輪失衡自我檢測與對應水晶調整法', '七脈輪自我覺察指南，了解不同脈輪象徵的狀態與練習方向。'],
+  ['vedic-astrology-vs-western', '吠陀占星是什麼？和西洋占星差在哪？看懂你靈魂的業力與大運週期', '比較吠陀占星與西洋占星的計算方式與觀察重點。'],
+  ['mayan-calendar-kin-guide', '馬雅曆是什麼？算出你的星系印記，活出順流不焦慮的每一天', '了解 13 月亮曆、圖騰與調性，從馬雅印記整理生活節奏。'],
+  ['osho-zen-tarot-self-healing', '奧修禪卡適合問什麼？與一般塔羅牌的差別及自我覺察練習', '認識奧修禪卡與塔羅牌差異，透過每日抽牌進行自我覺察。'],
+  ['crystal-guided-meditation-beginners', '睡前靜不下來？5 分鐘水晶引導冥想，快速釋放一整天的雜念與負能量', '水晶與引導冥想入門，提供適合初學者的睡前放鬆建議。'],
+  ['overcome-low-period-spiritual-tools', '人生陷入低潮怎麼辦？結合心理覺察與靈性工具的 3 個自我整理步驟', '低潮時的自我整理指南，結合身體照顧、牌卡覺察與靈性工具。'],
+  ['spiritual-tools-comparison-guide', '想了解自己該從哪裡開始？塔羅、人類圖、生命靈數、馬雅曆 4 大工具挑選指南', '塔羅、人類圖、生命靈數與馬雅曆比較，幫助身心靈新手選擇工具。'],
+  ['ai-course-beginner-16800', 'AI 做課入門版 NT$16,800｜學會把身心靈專業做成線上課程', '用 AI 學會身心靈課程的選題、製作與上架方法。'],
+  ['ai-course-coaching-39800', 'AI 做課完整陪跑 NT$39,800｜六週陪你完成課程上架', '六週陪跑完成身心靈課程定位、內容、銷售頁與收費上架。'],
+  ['ai-course-done-for-you-59800', 'AI 做課一對一代製 NT$59,800 起｜你只要提供專業', '一對一協助身心靈老師完成課程架構、銷售頁與收費上架。'],
+];
+for (const [slug, title, description] of additionalBlogSeo) pages.push([`blog/${slug}`, title, description, title, description]);
 for (const [slug, article] of Object.entries(vedicArticleData)) {
   pages.push([`vedic-astrology/${slug}`, article.title, article.description, article.h1, article.summary]);
 }

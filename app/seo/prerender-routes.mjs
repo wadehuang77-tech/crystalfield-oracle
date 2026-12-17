@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 const readArticleSlugs = (fileName) => Object.keys(JSON.parse(
   readFileSync(fileURLToPath(new URL(`../src/data/${fileName}`, import.meta.url)), 'utf8'),
 ));
-const readBlogSlugs = () => [...readFileSync(fileURLToPath(new URL('../src/data/blogArticles.ts', import.meta.url)), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]);
+const readBlogSlugs = () => [...new Set([
+  ...[...readFileSync(fileURLToPath(new URL('../src/data/blogArticles.ts', import.meta.url)), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1]),
+  'free-online-tarot-oracle-guide', 'human-design-beginners-guide', 'numerology-life-path-numbers', 'seven-chakras-balance-test', 'vedic-astrology-vs-western', 'mayan-calendar-kin-guide', 'osho-zen-tarot-self-healing', 'crystal-guided-meditation-beginners', 'overcome-low-period-spiritual-tools', 'spiritual-tools-comparison-guide', 'ai-course-beginner-16800', 'ai-course-coaching-39800', 'ai-course-done-for-you-59800',
+])];
 
 const publicLandingSlugs = [
   'maya-calendar',
