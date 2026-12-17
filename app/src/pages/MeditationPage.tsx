@@ -253,6 +253,10 @@ export default function MeditationPage() {
   };
   const downloadEbook = async (event: React.MouseEvent<HTMLAnchorElement>, url: string, eventType: 'ebook_download_epub' | 'ebook_download_pdf') => {
     event.preventDefault();
+    if (!user && !ebookUnlocked) {
+      setMessage("請先登入，或輸入有效 Email 解鎖後再下載試閱版電子書。");
+      return;
+    }
     const email = user?.email || ebookEmail.trim().toLowerCase();
     await publicApi.track(eventType, { path: '/meditation', email });
     window.location.href = url;
