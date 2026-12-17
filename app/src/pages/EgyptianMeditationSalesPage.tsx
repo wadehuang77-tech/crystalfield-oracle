@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { publicApi } from '../lib/api';
+import { API_BASE, publicApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import EgyptianMeditationQuiz from '../components/EgyptianMeditationQuiz';
 
@@ -63,8 +63,8 @@ export default function EgyptianMeditationSalesPage() {
         <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-[#d8d1c4]">古埃及十神冥想完整版｜10 個引導音頻 ＋ 身心靈導航電子書</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <a href={meditationUrl} className="rounded-xl border border-[#d8bb78]/60 px-6 py-4 text-[#f0d88c]">先試聽哈索爾女神篇（免費）</a>
-          <a href="/egyptian-ten-gods-preview.epub" download onClick={(event) => void downloadEbook(event, '/egyptian-ten-gods-preview.epub', 'ebook_download_epub')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
-          <a href="/egyptian-ten-gods-preview.pdf" download onClick={(event) => void downloadEbook(event, '/egyptian-ten-gods-preview.pdf', 'ebook_download_pdf')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（PDF，手機可閱讀）</a>
+          <a href={`${API_BASE}/api/meditation/ebook/epub${user ? '' : `?email=${encodeURIComponent(ebookEmail.trim().toLowerCase())}`}`} onClick={(event) => void downloadEbook(event, `${API_BASE}/api/meditation/ebook/epub${user ? '' : `?email=${encodeURIComponent(ebookEmail.trim().toLowerCase())}`}`, 'ebook_download_epub')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（EPUB，手機可閱讀）</a>
+          <a href={`${API_BASE}/api/meditation/ebook/pdf${user ? '' : `?email=${encodeURIComponent(ebookEmail.trim().toLowerCase())}`}`} onClick={(event) => void downloadEbook(event, `${API_BASE}/api/meditation/ebook/pdf${user ? '' : `?email=${encodeURIComponent(ebookEmail.trim().toLowerCase())}`}`, 'ebook_download_pdf')} className="rounded-xl border border-[#f0d88c]/45 px-6 py-4 text-[#f0d88c]">免費下載試閱版電子書（PDF，手機可閱讀）</a>
           {showEbookGate && !user && !ebookUnlocked && <div className="basis-full mx-auto max-w-2xl rounded-2xl border border-[#f0d88c]/30 bg-[#111827]/75 p-5 text-left">
             <p className="text-sm leading-6 text-[#f0d88c]">請先登入，或輸入 Email 後下載試閱版電子書。</p>
             <div className="mt-3 flex flex-wrap items-center gap-3"><Link to="/login" className="text-sm text-[#fff8e8] underline underline-offset-4">登入帳號</Link><span className="text-sm text-[#b8aa92]">或</span><form onSubmit={unlockEbook} className="flex min-w-[260px] flex-1 gap-2"><input type="email" value={ebookEmail} onChange={(event) => setEbookEmail(event.target.value)} placeholder="輸入 Email" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#c9a75b]/40 bg-[#071323] px-3 text-sm text-[#fff8e8]" required /><button type="submit" disabled={ebookSubmitting} className="rounded-lg bg-[#d8bb78] px-4 text-sm font-semibold text-[#101723] disabled:opacity-60">{ebookSubmitting ? '處理中…' : '解鎖下載'}</button></form></div>
