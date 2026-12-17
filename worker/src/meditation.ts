@@ -32,6 +32,21 @@ export async function meditationEntitlement(req: Request, env: Env) {
   return json(req, env, { active: Boolean(row) });
 }
 
+export async function meditationEbook(req: Request, env: Env, format: string) {
+  const key = format === 'epub' ? 'ebooks/egyptian-ten-gods-preview.epub' : format === 'pdf' ? 'ebooks/egyptian-ten-gods-preview.pdf' : '';
+  if (!key || !env.MEDITATION_AUDIO_BUCKET) return new Response('Not found', { status: 404 });
+  const user = await readSession(req, env);
+  if (!user) {
+    const email = new URL(req.url).searchParams.get('email')?.trim().toLowerCase() || '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return new Response('Login or email unlock required', { status: 403 });
+    const saved = await env.DB.prepare('SELECT 1 FROM emails WHERE lower(email)=? LIMIT 1').bind(email).first();
+    if (!saved) return new Response('Email unlock required', { status: 403 });
+  }
+  const object = await env.MEDITATION_AUDIO_BUCKET.get(key);
+  if (!object) return new Response('Not found', { status: 404 });
+  return new Response(object.body, { headers: { 'Content-Type': format === 'epub' ? 'application/epub+zip' : 'application/pdf', 'Content-Disposition': `attachment; filename="egyptian-ten-gods-preview.${format}"`, 'Cache-Control': 'private, no-store' } });
+}
+
 export async function meditationAudio(req: Request, env: Env, trackId: string) {
   const row = await env.DB.prepare('SELECT id,is_free,is_published,r2_key FROM meditation_audio_tracks WHERE id=?').bind(trackId).first<any>();
   if (!row || !row.is_published) return new Response('Not found', { status: 404 });

@@ -116,7 +116,7 @@ import {
 
 import { routeMayaApi } from './maya';
 import { routeMayaSandbox } from './mayaSandbox';
-import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, adminMeditationTracks } from './meditation';
+import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, meditationEbook, adminMeditationTracks } from './meditation';
 import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
 import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
@@ -166,6 +166,7 @@ export default {
       if (path === '/api/meditation/tracks' && req.method === 'GET') return await meditationTracks(req, env);
       if (path === '/api/chakra/bookings' && req.method === 'POST') return await createChakraBooking(req, env);
       if (path === '/api/meditation/entitlement' && req.method === 'GET') return await meditationEntitlement(req, env);
+      if (path.startsWith('/api/meditation/ebook/') && req.method === 'GET') return await meditationEbook(req, env, decodeURIComponent(path.slice('/api/meditation/ebook/'.length)));
       if (path === '/api/meditation/playback' && req.method === 'POST') return await meditationPlayback(req, env);
       if (path.startsWith('/api/meditation/audio/') && req.method === 'GET') return await meditationAudio(req, env, decodeURIComponent(path.slice('/api/meditation/audio/'.length)));
       if (path === '/api/admin/meditation/tracks' && ['GET','PATCH','POST','DELETE'].includes(req.method)) return await adminMeditationTracks(req, env);
