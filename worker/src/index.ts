@@ -120,6 +120,7 @@ import { meditationTracks, meditationEntitlement, meditationAudio, meditationPla
 import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
 import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
+import { createAiMeditation, getAiMeditation, regenerateAiMeditation, toggleAiMeditationFavorite } from './aiMeditation';
 const SESSION_SEC = 60 * 60 * 24 * 7;
 
 export default {
@@ -157,6 +158,10 @@ export default {
     try {
       if (path === '/api/codex-course-config' && req.method === 'GET') return await codexCourseConfig(req, env);
       if (path === '/api/blog' && req.method === 'GET') return await listBlogPosts(req, env);
+      if (path === '/api/ai-meditation' && req.method === 'POST') return await createAiMeditation(req, env);
+      if (path.startsWith('/api/ai-meditation/') && path.endsWith('/regenerate') && req.method === 'POST') return await regenerateAiMeditation(req, env, decodeURIComponent(path.slice('/api/ai-meditation/'.length, -'/regenerate'.length)));
+      if (path.startsWith('/api/ai-meditation/') && path.endsWith('/favorite') && req.method === 'POST') return await toggleAiMeditationFavorite(req, env, decodeURIComponent(path.slice('/api/ai-meditation/'.length, -'/favorite'.length)));
+      if (path.startsWith('/api/ai-meditation/') && req.method === 'GET') return await getAiMeditation(req, env, decodeURIComponent(path.slice('/api/ai-meditation/'.length)));
       if (path.startsWith('/api/blog/') && req.method === 'GET') return await getBlogPost(req, env, decodeURIComponent(path.slice('/api/blog/'.length)));
       if (path === '/api/admin/blog' && req.method === 'GET') return await adminListBlogPosts(req, env);
       if (path === '/api/admin/blog' && req.method === 'POST') return await adminCreateBlogPost(req, env);
