@@ -8,9 +8,6 @@ import ScrollToTop from './components/ScrollToTop';
 import { usePageViewTracking } from './hooks/usePageViewTracking';
 import HomePage from './pages/HomePage';
 import AuthPage from './pages/AuthPage';
-import AiMeditationPage from './pages/AiMeditationPage';
-import AiMeditationCreatePage from './pages/AiMeditationCreatePage';
-import AiMeditationSessionPage from './pages/AiMeditationSessionPage';
 import TarotPage from './pages/TarotPage';
 import TarotSinglePage from './pages/TarotSinglePage';
 import LightworkerPage from './pages/LightworkerPage';
@@ -105,9 +102,6 @@ const routeConfig = [
   { path: '/ai-video', element: <ShortVideoCoursePage /> },
   { path: '/short-video-course', element: <Navigate to="/ai-video" replace /> },
   { path: '/blog', element: <BlogPage /> },
-  { path: '/ai-meditation', element: <AiMeditationPage /> },
-  { path: '/ai-meditation/create', element: <AiMeditationCreatePage /> },
-  { path: '/ai-meditation/session/:id', element: <AiMeditationSessionPage /> },
   { path: '/blog/:slug', element: <BlogArticlePage /> },
   { path: '/admin', element: <ProtectedRoute><AdminPage /></ProtectedRoute> },
   { path: '/admin/settings', element: <ProtectedRoute><AdminSettingsPage /></ProtectedRoute> },
