@@ -1,0 +1,3 @@
+import React from 'react'; import { createRoot } from 'react-dom/client'; import { BrowserRouter, Routes, Route } from 'react-router-dom'; import './index.css';
+import AiMeditationPage from './AiMeditationPage'; import AiMeditationCreatePage from './AiMeditationCreatePage'; import AiMeditationSessionPage from './AiMeditationSessionPage';
+createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Routes><Route path="/" element={<AiMeditationPage/>}/><Route path="/ai-meditation" element={<AiMeditationPage/>}/><Route path="/ai-meditation/create" element={<AiMeditationCreatePage/>}/><Route path="/ai-meditation/session/:id" element={<AiMeditationSessionPage/>}/></Routes></BrowserRouter></React.StrictMode>);
