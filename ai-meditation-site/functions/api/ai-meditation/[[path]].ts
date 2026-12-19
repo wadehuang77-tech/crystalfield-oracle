@@ -15,7 +15,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
   const path = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
   if (request.method === 'GET' && path.length === 1) {
     const row = await env.DB.prepare('SELECT id, feelings, note, goal, duration_minutes, content, is_favorite, created_at FROM ai_meditation_sessions WHERE id=?').bind(path[0]).first();
-    return row ? json({ id: row.id, feelings: JSON.parse(String(row.feelings)), note: row.note, goal: row.goal, durationMinutes: row.duration_minutes, content: row.content, isFavorite: Boolean(row.is_favorite), createdAt: row.created_at }) : json({ error: '找不到冥想稿' }, 404);
+    return row ? json({ id: row.id, title: row.goal || '專屬冥想引導', script: row.content, content: row.content, feelings: JSON.parse(String(row.feelings)), note: row.note, goal: row.goal, durationMinutes: row.duration_minutes, isFavorite: Boolean(row.is_favorite), createdAt: row.created_at }) : json({ error: '找不到冥想稿' }, 404);
   }
   if (request.method === 'POST' && path.length === 2 && path[1] === 'favorite') {
     await env.DB.prepare('UPDATE ai_meditation_sessions SET is_favorite = CASE is_favorite WHEN 0 THEN 1 ELSE 0 END WHERE id=?').bind(path[0]).run();
