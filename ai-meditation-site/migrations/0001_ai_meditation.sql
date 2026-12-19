@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS ai_meditation_sessions (
+  id TEXT PRIMARY KEY,
+  feelings TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  goal TEXT NOT NULL DEFAULT '',
+  duration_minutes INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  is_favorite INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

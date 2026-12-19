@@ -1,0 +1,12 @@
+{
+  "name": "ai-meditation-site",
+  "compatibility_date": "2026-12-16",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-meditation-site",
+      "database_id": "12c448ef-ef33-4428-94c1-6db5d5637761"
+    }
+  ]
+}
