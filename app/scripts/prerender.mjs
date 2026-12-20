@@ -448,6 +448,10 @@ await writeFile(join(distDir, 'app-shell.html'), appShell, 'utf8');
 // Cloudflare Pages _redirects targets the extensionless shell path.
 // Keep a matching file so client-side routes such as /login resolve in production.
 await writeFile(join(distDir, 'app-shell'), appShell, 'utf8');
+for (const route of ['login', 'register']) {
+  await mkdir(join(distDir, route), { recursive: true });
+  await writeFile(join(distDir, route, 'index.html'), appShell, 'utf8');
+}
 const mayaMemberShells = new Map();
 for (const [locale, route, shell] of [
   ['zh-TW', '/maya-calendar/member', '/maya-member-shell'],
