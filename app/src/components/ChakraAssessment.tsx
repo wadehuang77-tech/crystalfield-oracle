@@ -68,13 +68,12 @@ export default function ChakraAssessment() {
     if (user) setDone(true);
     else {
       sessionStorage.setItem("chakra_pending_result", "1");
-      window.location.assign(
-        authUrlFor(
-          location.pathname,
-          "login",
-          `${location.pathname}${location.search}`,
-        ),
+      const loginUrl = authUrlFor(
+        location.pathname,
+        "login",
+        `${location.pathname}${location.search}`,
       );
+      window.location.href = loginUrl;
     }
   };
   const bookingPrimary = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(
