@@ -199,14 +199,14 @@ assert.match(shell, /<meta name="robots" content="noindex, nofollow"/i);
 assert.match(shell, /<script type="module"[^>]+src="\/assets\//, 'SPA shell must load the built application');
 for (const route of ['/login', '/en/login', '/admin', '/en/admin', '/checkout/return', '/en/checkout/return']) {
   for (const path of [route, `${route}/`]) {
-    const shell = route === '/maya-calendar/member' ? '/maya-member-shell' : route === '/en/maya-calendar/member' ? '/maya-member-shell-en' : '/app-shell';
+    const shell = route === '/maya-calendar/member' ? '/maya-member-shell' : route === '/en/maya-calendar/member' ? '/maya-member-shell-en' : '/app-shell.html';
     assert.ok(redirects.split(/\r?\n/).includes(`${path} ${shell} 200`), `${path}: SPA route must have an explicit extensionless rewrite`);
   }
 }
 for (const line of redirects.trim().split(/\r?\n/)) {
   const [path, target, status] = line.split(/\s+/);
   const expected = path.replace(/\/$/, '') === '/maya-calendar/member' ? '/maya-member-shell'
-    : path.replace(/\/$/, '') === '/en/maya-calendar/member' ? '/maya-member-shell-en' : '/app-shell';
+    : path.replace(/\/$/, '') === '/en/maya-calendar/member' ? '/maya-member-shell-en' : '/app-shell.html';
   assert.equal(target, expected, `${path}: use the dedicated SPA shell`);
   assert.equal(status, '200', `${path}: internal rewrite, not redirect`);
   assert.ok(!prerenderRoutes.some((route) => canonicalUrl(route.path) === `${siteUrl}${path}`), `${path}: do not rewrite public prerender routes`);

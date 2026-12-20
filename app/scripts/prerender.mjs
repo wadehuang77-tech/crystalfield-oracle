@@ -486,8 +486,8 @@ const clientOnlyRoutes = [...new Set(appRoutePaths)]
 await writeFile(
   join(distDir, '_redirects'),
   `${clientOnlyRoutes.flatMap((path) => [
-    `${path} ${mayaMemberShells.get(path) ?? '/app-shell'} 200`,
-    `${path}/ ${mayaMemberShells.get(path) ?? '/app-shell'} 200`,
+    `${path} ${mayaMemberShells.get(path) ?? '/app-shell.html'} 200`,
+    `${path}/ ${mayaMemberShells.get(path) ?? '/app-shell.html'} 200`,
   ]).join('\n')}\n`,
   'utf8',
 );
