@@ -40,6 +40,7 @@ routes = [
 binding = "DB"
 database_name = "bolt-tarot-customer"
 database_id = "64583df1-9f69-4164-8a89-c6dec6b4ac61"
+migrations_dir = "../d1/migrations"
 
 [[d1_databases]]
 binding = "DB_CARDS"
@@ -84,7 +85,7 @@ MAYA_ADMIN_LIVE_ENABLED = "true"
 MAYA_AI_MODE = "live"
 MAYA_CONTENT_SOURCE = "customer"
 # 允許的前端 origin。可填多個用逗號分隔。
-ALLOWED_ORIGINS = "https://crystalfield101.com,https://www.crystalfield101.com,http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_ORIGINS = "https://crystalfield101.com,https://www.crystalfield101.com,https://30dee113.ai-meditation-site.pages.dev,http://localhost:5173,http://127.0.0.1:5173"
 
 # 寄信(MailChannels)
 # From 必須是 crystalfield101.com 域下的 email,gmail.com 不能當寄件人(SPF/DKIM 不會通過)
@@ -115,3 +116,4 @@ class_name = "VedicAnnualCollectionWorkflow"
 name = "vedic-annual-report"
 binding = "VEDIC_ANNUAL_REPORT_WORKFLOW"
 class_name = "VedicAnnualReportWorkflow"
+

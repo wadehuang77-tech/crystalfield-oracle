@@ -40,6 +40,7 @@ export interface Env {
   PROKERALA_CLIENT_SECRET?: string;
   PROKERALA_VERIFICATION_ENABLED?: string;
   PROKERALA_VERIFY_LIMITER?: RateLimit;
+  AI_MEDITATION_API_TOKEN?: string;
   VEDIC_REPORT_WORKFLOW?: Workflow<import('./vedicReportWorkflowRunner').VedicReportJobInput>;
   MAYA_AI_MODE?: string;
   MAYA_CONTENT_SOURCE?: string;

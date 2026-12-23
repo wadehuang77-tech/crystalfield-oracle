@@ -252,7 +252,7 @@ function HomePage() {
           </p>
         </header>
         <a
-          href="https://meditation.crystalfield101.com"
+          href="https://api.crystalfield101.com/api/meditation/sso/start"
           className="mb-8 block w-full max-w-3xl rounded-3xl border border-violet-300/25 bg-gradient-to-br from-violet-950/60 via-slate-900/70 to-slate-950/80 p-5 text-left transition hover:border-violet-200/60 sm:p-6"
         >
           <p className="text-xs tracking-[0.22em] text-violet-200/75">AI MEDITATION</p>
@@ -366,7 +366,7 @@ function HomePage() {
           </div>
         </details>
 
-        <Link to="/oracle/energies" className="mt-6 block w-full max-w-3xl rounded-3xl border border-amber-200/25 bg-gradient-to-br from-[#211533] to-[#11182b] p-6 text-left transition hover:border-amber-200/60"><p className="text-xs tracking-[.25em] text-amber-200/75">49 張完整牌庫・純文字牌卡</p><h2 className="mt-2 text-2xl font-serif text-amber-50">脈輪神諭卡・七脈輪全身掃描</h2><p className="mt-2 leading-7 text-violet-100/75">一次洗牌抽出七張，從海底輪到頂輪閱讀全身能量流動。</p><span className="mt-4 inline-block rounded-full bg-gradient-to-r from-violet-500 to-amber-400 px-5 py-3 font-semibold">開始七脈輪掃描 →</span></Link>
+        <Link to="/oracle/energies" className="mt-6 block w-full max-w-3xl rounded-3xl border border-amber-200/25 bg-gradient-to-br from-[#211533] to-[#11182b] p-6 text-left transition hover:border-amber-200/60"><p className="text-xs tracking-[.25em] text-amber-200/75">第 8 套牌卡・七脈輪全身掃描牌陣</p><h2 className="mt-2 text-2xl font-serif text-amber-50">8脈輪神諭卡・七脈輪全身掃描牌陣</h2><p className="mt-2 leading-7 text-violet-100/75">一次洗牌抽出七張，從海底輪到頂輪閱讀全身能量流動。</p><span className="mt-4 inline-block rounded-full bg-gradient-to-r from-violet-500 to-amber-400 px-5 py-3 font-semibold">開始七脈輪掃描 →</span></Link>
 
         <section className="mt-12 w-full max-w-5xl space-y-10 text-blue-100/85">
           <div>

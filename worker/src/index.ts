@@ -120,6 +120,7 @@ import { meditationTracks, meditationEntitlement, meditationAudio, meditationPla
 import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
 import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
+import { meditationSsoExchange, meditationSsoStart } from './meditationSso';
 const SESSION_SEC = 60 * 60 * 24 * 7;
 
 export default {
@@ -205,6 +206,8 @@ export default {
       }
       if (path === '/api/auth/signout' && req.method === 'POST') return await signout(req, env);
       if (path === '/api/auth/me'      && req.method === 'GET')  return await me(req, env);
+      if (path === '/api/meditation/sso/start' && req.method === 'GET') return await meditationSsoStart(req, env);
+      if (path === '/api/meditation/sso/exchange' && req.method === 'POST') return await meditationSsoExchange(req, env);
       if (path === '/api/auth/google/config' && req.method === 'GET') return await googleAuthConfig(req, env);
       if(path==='/api/auth/facebook/config'&&req.method==='GET')return await facebookAuthConfig(req,env);
       if(path==='/api/auth/facebook'&&req.method==='POST'){

@@ -131,7 +131,7 @@ export default function PageHeader() {
         <div className="flex items-center gap-3 whitespace-nowrap">
           {isHome && <>
             <Link to={getLocalizedPath('/', language)} style={{ color: text, fontSize: 13, fontWeight: 500, padding: '4px 0' }}>{copy.home}</Link>
-            <a href="https://meditation.crystalfield101.com" style={{ color: '#c4b5fd', fontSize: 13, fontWeight: 600, padding: '4px 0', whiteSpace: 'nowrap' }}>AI 冥想</a>
+            <a href="https://api.crystalfield101.com/api/meditation/sso/start" style={{ color: '#c4b5fd', fontSize: 13, fontWeight: 600, padding: '4px 0', whiteSpace: 'nowrap' }}>AI 冥想</a>
             <a href="https://wadevibecoding.com/course" style={{ color: '#67e8f9', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>Codex 課程</a>
             <a href="https://wadevibecoding.com/ai-video" style={{ color: '#f0abfc', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>AI 短影音創作班</a>
             <Link to="/blog" style={{ color: '#a5f3fc', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>Vibe Coding 部落格</Link>
@@ -213,7 +213,7 @@ export default function PageHeader() {
         </div>
         {mobileMenuOpen && (
           <nav className="sm:hidden absolute right-4 top-[52px] z-50 flex min-w-44 flex-col gap-1 rounded-lg border border-white/15 bg-slate-950 p-2 shadow-xl" aria-label={language === 'en' ? 'Account menu' : '帳戶選單'}>
-            <a href="https://meditation.crystalfield101.com" onClick={() => setMobileMenuOpen(false)} className="rounded px-3 py-2 text-sm text-violet-200">AI 冥想</a>
+            <a href="https://api.crystalfield101.com/api/meditation/sso/start" onClick={() => setMobileMenuOpen(false)} className="rounded px-3 py-2 text-sm text-violet-200">AI 冥想</a>
             {isAdmin && <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="rounded px-3 py-2 text-sm text-blue-200">{copyT('admin')}</Link>}
             {user ? (
               <>
