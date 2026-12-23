@@ -13,6 +13,7 @@
     "test:admin-members": "node --experimental-strip-types scripts/admin-members-check.ts",
     "test:registration-profile": "node --experimental-strip-types scripts/registration-profile-check.ts",
     "test:health": "tsx scripts/health-check.ts",
+    "test:ai-meditation": "tsx scripts/ai-meditation-api-check.ts",
     "test:maya": "tsx --test scripts/maya-phase2-check.ts",
     "test:maya-pro": "tsx --test scripts/maya-pro-check.ts scripts/maya-pro-api-check.ts",
     "test:maya-premium-live": "tsx --test scripts/maya-premium-live-check.ts",
