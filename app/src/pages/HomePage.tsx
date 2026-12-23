@@ -246,11 +246,20 @@ function HomePage() {
       <main className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pb-14 pt-7 sm:px-6 sm:pt-12">
         <header className="mb-7 max-w-3xl text-center sm:mb-10">
           <Sparkles className="mx-auto mb-3 h-11 w-11 animate-pulse text-blue-300/80 sm:h-14 sm:w-14" />
-          <h1 className="mb-3 font-serif text-3xl tracking-wide text-blue-100 drop-shadow-lg sm:text-5xl">{copy('title', '免費塔羅牌占卜：7套塔羅與神諭卡線上抽牌')}</h1>
+          <h1 className="mb-3 font-serif text-3xl tracking-wide text-blue-100 drop-shadow-lg sm:text-5xl">{copy('title', '免費塔羅牌占卜：8套塔羅與神諭卡線上抽牌')}</h1>
           <p className="text-sm leading-relaxed text-blue-200/80 sm:text-lg">
             {copy('intro', '選擇需求、寫下問題，系統會自動為你連結合適的牌卡與牌陣')}
           </p>
         </header>
+        <a
+          href="https://meditation.crystalfield101.com"
+          className="mb-8 block w-full max-w-3xl rounded-3xl border border-violet-300/25 bg-gradient-to-br from-violet-950/60 via-slate-900/70 to-slate-950/80 p-5 text-left transition hover:border-violet-200/60 sm:p-6"
+        >
+          <p className="text-xs tracking-[0.22em] text-violet-200/75">AI MEDITATION</p>
+          <h2 className="mt-2 font-serif text-2xl text-violet-50 sm:text-3xl">為此刻留一段冥想</h2>
+          <p className="mt-2 leading-7 text-violet-100/75">寫下你現在的狀態，進入 AI 冥想空間，讓聲音陪你慢慢整理自己。</p>
+          <span className="mt-4 inline-block rounded-full bg-violet-300 px-5 py-3 font-semibold text-slate-950">前往 AI 冥想 →</span>
+        </a>
         <TarotWelcome />
 
         <section className="grid w-full grid-cols-1 gap-4 lg:grid-cols-2" aria-label={language === 'en' ? 'Choose a reading topic' : '占卜需求選擇'}>
