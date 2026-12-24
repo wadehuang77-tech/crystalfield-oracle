@@ -240,11 +240,12 @@ export default function LandingPage() {
           <div className={language === 'zh-Hant' ? 'mx-auto mt-7 hidden max-w-6xl px-6 md:block' : 'mx-auto mt-7 max-w-6xl px-6'}>
             <MayaEntryCard language={language} />
           </div>
-          {language === 'zh-Hant' && <a href="https://meditation.crystalfield101.com/" className="mx-auto mt-7 block max-w-6xl rounded-3xl border border-[#d8bb78]/45 bg-[linear-gradient(135deg,#071d29,#10132d_55%,#160828)] px-6 py-8 text-left no-underline shadow-[0_18px_70px_rgba(6,182,212,0.15)] transition hover:border-[#f0d88c]/70 sm:px-10 sm:py-10" aria-label="進入心境訂製所">
-            <p className="text-xs tracking-[.28em] text-[#d8bb78]">心境訂製所</p>
-            <h2 className="mt-3 font-serif text-4xl font-bold leading-tight text-[#fff8e8] sm:text-5xl lg:text-6xl">為你當下的心境，手工訂製一篇靜心之作。</h2>
-            <p className="mt-4 max-w-3xl text-base leading-8 text-[#d8d1c4] sm:text-lg">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放</p>
-          </a>}
+          {language === 'zh-Hant' && <section className="mx-auto mt-7 max-w-6xl rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_12%_18%,#24193d_0%,#0d1326_52%,#090d1a_100%)] px-[8%] py-24 text-left shadow-[0_18px_70px_rgba(14,19,38,.45)]" aria-label="心境訂製所">
+            <p className="mb-[18px] text-sm tracking-[.28em] text-[rgba(245,242,235,.72)]">心境訂製所</p>
+            <h2 className="max-w-4xl text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-[1.35] tracking-[.04em] text-[#f5f2eb] [text-wrap:balance]">為你當下的心境，<br />手工訂製一篇靜心之作。</h2>
+            <p className="mt-6 max-w-[620px] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.75] text-[rgba(245,242,235,.76)]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放。</p>
+            <a href="https://meditation.crystalfield101.com/" className="mt-8 inline-flex items-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-medium tracking-[.08em] text-[#f5f2eb] no-underline transition hover:border-white/40 hover:bg-white/15" aria-label="開始寫下此刻心境">開始寫下此刻心境<span className="ml-3" aria-hidden="true">→</span></a>
+          </section>}
           {language === 'zh-Hant' && <EgyptianMeditationBanner />}
           {language === 'zh-Hant' && <ChakraHomeCard />}
           {language === 'zh-Hant' && <section className="mx-auto mt-12 max-w-6xl px-5 pb-16 sm:px-8"><div className="rounded-3xl border border-cyan-300/15 bg-slate-950/50 p-6 sm:p-8"><h2 className="text-2xl font-semibold text-cyan-50">用 AI 把想法做成內容與課程</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">先從 <a href="https://wadevibecoding.com/ai-video" className="text-fuchsia-200 underline underline-offset-4">AI 短影音創作班</a> 建立內容曝光，再到 <a href="https://wadevibecoding.com/course" className="text-cyan-200 underline underline-offset-4">AI 做課班</a> 打造可銷售的線上課，並在 <a href="https://wadevibecoding.com/blog" className="text-cyan-200 underline underline-offset-4">Vibe Coding 實戰部落格</a> 持續閱讀實作方法。</p></div></section>}
