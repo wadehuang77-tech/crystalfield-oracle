@@ -245,7 +245,7 @@ export default function LandingPage() {
             <h2 className="whitespace-nowrap font-serif text-[clamp(2.8rem,5vw,4.5rem)] font-bold leading-[1.1] tracking-[.04em] text-[#f5f2eb]">心境訂製所</h2>
             <h3 className="mt-5 whitespace-normal text-[clamp(1.45rem,2.6vw,2.35rem)] font-semibold leading-[1.35] tracking-[.04em] text-[#f5f2eb] sm:whitespace-nowrap">為你當下的心境，手工訂製一篇靜心之作。</h3>
             <p className="mt-4 max-w-[620px] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.75] text-[rgba(245,242,235,.76)]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放。</p>
-            <a href="https://meditation.crystalfield101.com/" className="mt-auto inline-flex min-w-56 items-center justify-center rounded-full border border-cyan-200/45 bg-gradient-to-r from-cyan-500 to-indigo-500 px-8 py-3.5 text-sm font-semibold tracking-[.08em] text-white no-underline shadow-[0_8px_24px_rgba(34,211,238,.24)] transition hover:-translate-y-0.5 hover:brightness-110" aria-label="開始寫下此刻心境">開始寫下此刻心境<span className="ml-3" aria-hidden="true">→</span></a>
+            <a href="https://crystalfield101.com/ai-meditation" className="mt-auto inline-flex min-w-56 items-center justify-center rounded-full border border-cyan-200/45 bg-gradient-to-r from-cyan-500 to-indigo-500 px-8 py-3.5 text-sm font-semibold tracking-[.08em] text-white no-underline shadow-[0_8px_24px_rgba(34,211,238,.24)] transition hover:-translate-y-0.5 hover:brightness-110" aria-label="開始寫下此刻心境">開始寫下此刻心境<span className="ml-3" aria-hidden="true">→</span></a>
           </div></section>}
           {language === 'zh-Hant' && <EgyptianMeditationBanner />}
           {language === 'zh-Hant' && <ChakraHomeCard />}
