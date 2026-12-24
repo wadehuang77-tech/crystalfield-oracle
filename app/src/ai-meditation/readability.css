@@ -5,6 +5,32 @@
 .checkin-page .settings-grid select,
 .checkin-page .duration-options button,
 .checkin-page .all-feelings button { color: #fff; }
+
+.checkin-page .auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 6, 20, .72);
+  backdrop-filter: blur(10px);
+}
+.checkin-page .auth-modal {
+  position: relative;
+  width: min(92vw, 460px);
+  padding: 36px 32px 32px;
+  border: 1px solid rgba(244, 202, 126, .65);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #34205b 0%, #171536 58%, #0d1730 100%);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .55), 0 0 42px rgba(205, 143, 255, .22);
+  color: #fff8ff;
+  text-align: center;
+}
+.checkin-page .auth-modal h2 { margin: 10px 0 12px; color: #fff8ff; font-size: 26px; }
+.checkin-page .auth-modal p:not(.sanctuary-kicker) { color: #ded2eb; line-height: 1.7; }
+.checkin-page .auth-modal .sanctuary-cta { display: inline-flex; margin-top: 18px; border: 0; background: linear-gradient(90deg, #c27aff, #f2bd68); color: #24152f; font-weight: 700; }
+.checkin-page .auth-modal-close { position: absolute; top: 12px; right: 16px; border: 0; background: transparent; color: #ded2eb; font-size: 24px; cursor: pointer; }
 .checkin-page .duration-options button.active { background: #c084fc; border-color: #f0d7ff; color: #21132f; }
 .checkin-page .all-feelings button.selected { background: #d8b4ff; border-color: #fff; color: #251238; }
 
