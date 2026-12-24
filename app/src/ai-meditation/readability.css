@@ -25,3 +25,17 @@
 .audio-prompt p:not(.sanctuary-kicker) { color: #6d6079; line-height: 1.7; }
 .audio-prompt .session-primary { margin-top: 20px; }
 .audio-prompt .auth-modal-close { margin-top: 14px; color: #6d6079; }
+.session-page { min-height: 100vh; background: radial-gradient(ellipse at 82% 8%, rgba(185, 145, 255, .32), transparent 30%), radial-gradient(ellipse at 12% 70%, rgba(95, 205, 235, .2), transparent 32%), linear-gradient(145deg, #faf7ff 0%, #f0e9fb 55%, #e8f5fb 100%) !important; color: #261b35 !important; }
+.session-page .sanctuary-nav { border-bottom-color: rgba(87, 50, 115, .16); }
+.session-page .sanctuary-brand, .session-page .sanctuary-nav a, .session-page .sanctuary-nav span { color: #3b2655; }
+.session-page .sanctuary-nav-cta { border-color: rgba(114, 70, 143, .25); background: rgba(255, 255, 255, .65); color: #573273; }
+.session-page .session-layout { width: min(100% - 48px, 1120px); margin: 56px auto 96px; padding: 0; gap: 40px; }
+.session-page .session-art { border: 1px solid rgba(114, 70, 143, .2); background: radial-gradient(circle at 50% 42%, #bba0ed 0 4%, #72539b 34%, #302046 80%); box-shadow: 0 20px 55px rgba(87, 50, 115, .18); }
+.session-page .session-content { border: 1px solid rgba(114, 70, 143, .2); border-radius: 24px; background: rgba(255, 255, 255, .76); box-shadow: 0 22px 60px rgba(87, 50, 115, .13); color: #261b35; backdrop-filter: blur(12px); }
+.session-page .session-content h1 { color: #302046; }
+.session-page .session-subtitle, .session-page .session-note { color: #6d6079; }
+.session-page .session-script { border-left-color: #a57bd4; color: #3b2655; }
+.session-page .session-actions button, .session-page .session-actions a { border-color: rgba(114, 70, 143, .25); background: #fff; color: #573273; }
+.session-page .session-actions .session-primary { border: 0; background: linear-gradient(135deg, #7c4d9f, #536dcb); color: #fff; box-shadow: 0 12px 28px rgba(87, 50, 115, .22); }
+.session-page .session-actions .session-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
+.session-page .sanctuary-footer { border-top-color: rgba(87, 50, 115, .16); color: #6d6079; }
