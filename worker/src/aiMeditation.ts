@@ -1,16 +1,17 @@
 import { corsHeaders, json, readSession, type Env } from './utils';
 
 interface MeditationBody { feelings?: unknown; note?: unknown; goal?: unknown; durationMinutes?: unknown; voice?: unknown }
-const limits: Record<string, number> = { free: 1, general: 3, premium: 5, vip: 10 };
+const limits: Record<string, number> = { free: 1, general: 5, premium: 10, vip: 15 };
 const parseFeelings = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 10) : [];
 const adminEmail = 'wadehuang77@gmail.com';
 const toJson = (v: unknown) => { try { return JSON.parse(String(v || '[]')); } catch { return []; } };
 
 async function usage(env: Env, userId: string, email: string) {
+  const profile = await env.DB.prepare('SELECT COALESCE(membership_tier,\'free\') AS tier FROM profile_member_metadata WHERE user_id=?').bind(userId).first<{tier:string}>();
   const month = new Date().toISOString().slice(0, 7);
   const row = await env.DB.prepare('SELECT usage_month,generation_count FROM ai_meditation_usage WHERE user_id=?').bind(userId).first<{usage_month:string;generation_count:number}>();
   const used = row?.usage_month === month ? Number(row.generation_count || 0) : 0;
-  return { month, used, limit: limits.free, admin: email.toLowerCase() === adminEmail };
+  return { month, used, limit: limits[profile?.tier || 'free'] || limits.free, admin: email.toLowerCase() === adminEmail };
 }
 
 export async function aiMeditation(req: Request, env: Env, id?: string, action?: string): Promise<Response> {
