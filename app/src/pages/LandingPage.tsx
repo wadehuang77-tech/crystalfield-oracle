@@ -241,10 +241,11 @@ export default function LandingPage() {
             <MayaEntryCard language={language} />
           </div>
           {language === 'zh-Hant' && <section className="mx-auto mt-7 flex min-h-[300px] max-w-6xl items-center rounded-3xl border border-amber-200/25 bg-[radial-gradient(circle_at_12%_8%,rgba(255,221,160,.34),transparent_28%),radial-gradient(circle_at_42%_30%,rgba(153,111,220,.34),transparent_42%),linear-gradient(112deg,#5a3f86_0%,#24193d_38%,#0d1326_72%,#090d1a_100%)] px-[8%] py-12 text-left shadow-[0_18px_70px_rgba(14,19,38,.5)] transition duration-500 hover:-translate-y-1 hover:border-amber-100/70 hover:shadow-[0_0_34px_rgba(216,187,120,.28),0_20px_70px_rgba(14,19,38,.6)] sm:min-h-[300px] sm:py-14" aria-label="心境訂製所">
-            <p className="mb-[18px] text-sm tracking-[.28em] text-[rgba(245,242,235,.72)]">心境訂製所</p>
-            <h2 className="max-w-4xl text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-[1.35] tracking-[.04em] text-[#f5f2eb] [text-wrap:balance]">為你當下的心境，<br />手工訂製一篇靜心之作。</h2>
-            <p className="mt-6 max-w-[620px] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.75] text-[rgba(245,242,235,.76)]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放。</p>
-            <a href="https://meditation.crystalfield101.com/" className="mt-8 inline-flex items-center rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-medium tracking-[.08em] text-[#f5f2eb] no-underline transition hover:border-white/40 hover:bg-white/15" aria-label="開始寫下此刻心境">開始寫下此刻心境<span className="ml-3" aria-hidden="true">→</span></a>
+            <p className="mb-4 text-xs font-medium tracking-[.28em] text-[rgba(245,242,235,.72)]">MOOD ATELIER · 心境訂製所</p>
+            <h2 className="font-serif text-[clamp(2.8rem,5vw,4.5rem)] font-bold leading-[1.1] tracking-[.04em] text-[#f5f2eb]">心境訂製所</h2>
+            <h3 className="mt-5 max-w-4xl text-[clamp(1.45rem,2.6vw,2.35rem)] font-semibold leading-[1.35] tracking-[.04em] text-[#f5f2eb] [text-wrap:balance]">為你當下的心境，手工訂製一篇靜心之作。</h3>
+            <p className="mt-4 max-w-[620px] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.75] text-[rgba(245,242,235,.76)]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放。</p>
+            <a href="https://meditation.crystalfield101.com/" className="mt-7 inline-flex items-center rounded-full border border-cyan-200/45 bg-gradient-to-r from-cyan-500 to-indigo-500 px-7 py-3.5 text-sm font-semibold tracking-[.08em] text-white no-underline shadow-[0_8px_24px_rgba(34,211,238,.24)] transition hover:-translate-y-0.5 hover:brightness-110" aria-label="開始寫下此刻心境">開始寫下此刻心境<span className="ml-3" aria-hidden="true">→</span></a>
           </section>}
           {language === 'zh-Hant' && <EgyptianMeditationBanner />}
           {language === 'zh-Hant' && <ChakraHomeCard />}
