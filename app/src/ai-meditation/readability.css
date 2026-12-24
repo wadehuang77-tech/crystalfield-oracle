@@ -14,17 +14,17 @@
 .audio-prompt p:not(.sanctuary-kicker) { color: #6d6079; line-height: 1.7; }
 .audio-prompt .session-primary { width: 100%; margin-top: 22px; padding: 15px 20px; border-radius: 999px; font-size: 15px; }
 .audio-prompt .auth-modal-close { position: static; display: block; width: 100%; margin: 14px 0 0; padding: 10px; border: 0; background: transparent; color: #6d6079; font-size: 13px; cursor: pointer; }
-.session-page { min-height: 100vh; background: radial-gradient(ellipse at 82% 8%, rgba(185, 145, 255, .32), transparent 30%), radial-gradient(ellipse at 12% 70%, rgba(95, 205, 235, .2), transparent 32%), linear-gradient(145deg, #faf7ff 0%, #f0e9fb 55%, #e8f5fb 100%) !important; color: #261b35 !important; }
-.session-page .sanctuary-nav { border-bottom-color: rgba(87, 50, 115, .16); }
-.session-page .sanctuary-brand, .session-page .sanctuary-nav a, .session-page .sanctuary-nav span { color: #3b2655; }
-.session-page .sanctuary-nav-cta { border-color: rgba(114, 70, 143, .25); background: rgba(255, 255, 255, .65); color: #573273; }
+.session-page { min-height: 100vh; background: radial-gradient(ellipse at 78% 4%, rgba(156, 106, 235, .3), transparent 28%), radial-gradient(ellipse at 12% 72%, rgba(48, 164, 211, .2), transparent 30%), linear-gradient(145deg, #17122e 0%, #0f1730 54%, #081322 100%) !important; color: #f8f5ff !important; }
+.session-page .sanctuary-nav { border-bottom-color: rgba(221, 205, 255, .18); }
+.session-page .sanctuary-brand, .session-page .sanctuary-nav a, .session-page .sanctuary-nav span { color: #f8f5ff; }
+.session-page .sanctuary-nav-cta { border-color: rgba(214, 188, 255, .35); background: rgba(255, 255, 255, .08); color: #fff; }
 .session-page .session-layout { width: min(100% - 48px, 1120px); margin: 56px auto 96px; padding: 0; gap: 40px; }
 .session-page .session-art { border: 1px solid rgba(114, 70, 143, .2); background: radial-gradient(circle at 50% 42%, #bba0ed 0 4%, #72539b 34%, #302046 80%); box-shadow: 0 20px 55px rgba(87, 50, 115, .18); }
-.session-page .session-content { border: 1px solid rgba(167, 126, 211, .38); border-radius: 24px; background: linear-gradient(145deg, rgba(250, 246, 255, .72), rgba(232, 218, 250, .58)); box-shadow: 0 22px 60px rgba(87, 50, 115, .16), inset 0 1px 0 rgba(255, 255, 255, .72); color: #261b35; backdrop-filter: blur(16px); }
-.session-page .session-content h1 { color: #302046; }
-.session-page .session-subtitle, .session-page .session-note { color: #6d6079; }
-.session-page .session-script { border-left-color: #a57bd4; color: #3b2655; }
-.session-page .session-actions button, .session-page .session-actions a { border-color: rgba(114, 70, 143, .25); background: #fff; color: #573273; }
-.session-page .session-actions .session-primary { border: 0; background: linear-gradient(135deg, #7c4d9f, #536dcb); color: #fff; box-shadow: 0 12px 28px rgba(87, 50, 115, .22); }
+.session-page .session-content { border: 1px solid rgba(214, 188, 255, .28); border-radius: 28px; background: linear-gradient(145deg, rgba(61, 39, 101, .62), rgba(13, 29, 57, .7)); box-shadow: 0 24px 80px rgba(1, 5, 20, .42), inset 0 1px 0 rgba(255, 255, 255, .14); color: #f8f5ff; backdrop-filter: blur(18px); }
+.session-page .session-content h1 { color: #fff; text-shadow: 0 0 28px rgba(210, 178, 255, .22); }
+.session-page .session-subtitle, .session-page .session-note { color: rgba(248, 245, 255, .72); }
+.session-page .session-script { border-left-color: #c7a8ff; color: #fff; }
+.session-page .session-actions button, .session-page .session-actions a { border-color: rgba(214, 188, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; }
+.session-page .session-actions .session-primary { border: 0; background: linear-gradient(135deg, #a778df, #4e91df); color: #fff; box-shadow: 0 12px 32px rgba(91, 82, 190, .34); }
 .session-page .session-actions .session-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
-.session-page .sanctuary-footer { border-top-color: rgba(87, 50, 115, .16); color: #6d6079; }
+.session-page .sanctuary-footer { border-top-color: rgba(221, 205, 255, .18); color: rgba(248, 245, 255, .68); }
