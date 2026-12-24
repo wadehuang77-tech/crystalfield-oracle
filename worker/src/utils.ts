@@ -18,6 +18,10 @@ export interface Env {
   DB: D1Database;
   DB_CARDS: D1Database;
   MEDITATION_AUDIO_BUCKET?: R2Bucket;
+  ELEVENLABS_API_KEY?: string;
+  ELEVENLABS_MALE_VOICE_ID?: string;
+  ELEVENLABS_FEMALE_VOICE_ID?: string;
+  ELEVENLABS_MODEL_ID?: string;
   JWT_SECRET: string;
   ENV?: string;
   ALLOWED_ORIGINS?: string;
@@ -144,6 +148,7 @@ export function buildSessionCookie(token: string, maxAgeSec: number): string {
     'HttpOnly',
     'Secure',
     'SameSite=None',
+    'Domain=.crystalfield101.com',
   ].join('; ');
 }
 

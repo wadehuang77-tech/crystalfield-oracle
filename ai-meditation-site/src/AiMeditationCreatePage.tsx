@@ -15,8 +15,8 @@ export default function AiMeditationCreatePage() {
   const quickOptions = theme === 'daily-reset' ? dailyResetOptions : theme === 'self-renewal' ? selfRenewalOptions : theme === 'vision-manifestation' ? visionOptions : feelings.slice(0,10);
   const [selected, setSelected] = useState<string[]>([]); const [note, setNote] = useState('');
   const [goal, setGoal] = useState('順著此刻的需要'); const [duration, setDuration] = useState(5); const [voice, setVoice] = useState<'male'|'female'>('female');
-  const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (!selected.length) { setError('請至少選擇一種感受。'); return; } setBusy(true); setError(''); try { const response = await fetch(`${API_BASE}/api/ai-meditation`, { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body:JSON.stringify({ feelings:selected, note, goal, durationMinutes:duration, voice }) }); const result = await response.json(); if (!response.ok) { if (response.status === 401) window.dispatchEvent(new Event('open-auth-modal')); throw new Error(result.error || '生成失敗'); } nav(`/ai-meditation/session/${result.id}`); } catch (cause) { setError(cause instanceof Error ? cause.message : '生成失敗，請稍後重試。'); } finally { setBusy(false); } };
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [showUpgrade, setShowUpgrade] = useState(false);
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); if (!selected.length) { setError('請至少選擇一種感受。'); return; } setBusy(true); setError(''); try { const response = await fetch(`${API_BASE}/api/ai-meditation`, { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body:JSON.stringify({ feelings:selected, note, goal, durationMinutes:duration, voice }) }); const result = await response.json(); if (!response.ok) { if (response.status === 401) window.dispatchEvent(new Event('open-auth-modal')); if (result.code === 'QUOTA_EXCEEDED') { setShowUpgrade(true); return; } throw new Error(result.error || '生成失敗'); } nav(`/ai-meditation/session/${result.id}`); } catch (cause) { setError(cause instanceof Error ? cause.message : '生成失敗，請稍後重試。'); } finally { setBusy(false); } };
   const toggle = (item:string) => setSelected(value => value.includes(item) ? value.filter(x => x !== item) : [...value, item]);
   return <main className="checkin-page"><form className="checkin-shell" onSubmit={submit}>
     <header className="checkin-header"><a href="/ai-meditation" className="stillroom-brand"><span className="radiant-mark">✦</span><span>stillroom</span></a><span className="flow-step">01 / 02</span><AuthControls /></header>
@@ -29,5 +29,5 @@ export default function AiMeditationCreatePage() {
         <div className="checkin-action">{error && <p role="alert">{error}</p>}<button className="generate-button" disabled={busy}>{busy ? '正在整理你的引導…' : '開始我的冥想'}<span>→</span></button><small>不用先想好完美的句子，從現在開始就好。</small></div>
       </div>
     </section>
-  </form></main>;
+  </form>{showUpgrade&&<div className="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgrade-title"><div className="auth-modal"><button className="auth-modal-close" onClick={()=>setShowUpgrade(false)} aria-label="關閉">×</button><p className="sanctuary-kicker">會員方案</p><h2 id="upgrade-title">本月客製額度已用完</h2><p>升級會員後即可繼續製作專屬的引導詞與療癒音頻。</p><a className="sanctuary-cta" href="/membership">查看會員方案 →</a></div></div>}</main>;
 }

@@ -121,6 +121,7 @@ import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
 import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
 import { meditationSsoExchange, meditationSsoStart } from './meditationSso';
+import { aiMeditation } from './aiMeditation';
 const SESSION_SEC = 60 * 60 * 24 * 7;
 
 export default {
@@ -208,6 +209,9 @@ export default {
       if (path === '/api/auth/me'      && req.method === 'GET')  return await me(req, env);
       if (path === '/api/meditation/sso/start' && req.method === 'GET') return await meditationSsoStart(req, env);
       if (path === '/api/meditation/sso/exchange' && req.method === 'POST') return await meditationSsoExchange(req, env);
+      if (path === '/api/ai-meditation' && ['GET','POST'].includes(req.method)) return await aiMeditation(req, env);
+      const meditationApi = path.match(/^\/api\/ai-meditation\/([^/]+)(?:\/(audio|favorite))?$/);
+      if (meditationApi && ['GET','POST'].includes(req.method)) return await aiMeditation(req, env, decodeURIComponent(meditationApi[1]), meditationApi[2]);
       if (path === '/api/auth/google/config' && req.method === 'GET') return await googleAuthConfig(req, env);
       if(path==='/api/auth/facebook/config'&&req.method==='GET')return await facebookAuthConfig(req,env);
       if(path==='/api/auth/facebook'&&req.method==='POST'){

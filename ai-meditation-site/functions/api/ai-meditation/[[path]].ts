@@ -7,6 +7,7 @@ interface Env {
   ELEVENLABS_MODEL_ID?: string;
   AUDIO_BUCKET: R2Bucket;
   SESSION_SECRET?: string;
+  ADMIN_EMAILS?: string;
 }
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
@@ -127,11 +128,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
   if (!sessionToken || !env.SESSION_SECRET) return json({ error: '請先登入，才能完成免費體驗並查看冥想文字。' }, 401);
   const member = await env.DB.prepare("SELECT m.id,m.membership_tier,m.monthly_generation_count,m.usage_month FROM auth_sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await sessionHash(sessionToken, env.SESSION_SECRET)).first<any>();
   if (!member) return json({ error: '登入狀態已過期，請重新登入後再試。' }, 401);
+  const emailRow = await env.DB.prepare('SELECT email FROM members WHERE id=?').bind(member.id).first<{email:string}>();
   const tierLimits: Record<string, number> = { free: 1, general: 3, premium: 5, vip: 10 };
+  const admins = (env.ADMIN_EMAILS || '').split(',').map((email: string) => email.trim().toLowerCase()).filter(Boolean);
+  const isAdmin = admins.includes(String(emailRow?.email || '').trim().toLowerCase());
   const currentMonth = new Date().toISOString().slice(0,7);
   const used = member.usage_month === currentMonth ? Number(member.monthly_generation_count || 0) : 0;
   const limit = tierLimits[member.membership_tier] || 1;
-  if (used >= limit) return json({ error: `本月個人化冥想次數已用完（${limit} 次），請下月再試或升級會員方案。` }, 403);
+  if (!isAdmin && used >= limit) return json({ code: 'QUOTA_EXCEEDED', error: `本月個人化冥想次數已用完（${limit} 次），請升級會員方案以繼續使用。` }, 403);
   const body = await request.json<any>();
   const feelings = Array.isArray(body.feelings) ? body.feelings.filter((item: unknown) => typeof item === 'string').slice(0, 10) : [];
   const note = typeof body.note === 'string' ? body.note.slice(0, 1200) : '';
@@ -154,6 +158,6 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
   if (polished.ok) { const polishedResult = await polished.json<any>(); const revised = typeof polishedResult.output_text === 'string' ? polishedResult.output_text.trim() : polishedResult.output?.flatMap((item:any) => item.content ?? []).map((item:any) => item.text ?? '').join('').trim(); if (revised) content = revised; }
   const id = crypto.randomUUID();
   await env.DB.prepare('INSERT INTO ai_meditation_sessions (id, feelings, note, goal, duration_minutes, content, voice) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, JSON.stringify(feelings), note, sessionTitle, durationMinutes, content, voice).run();
-  await env.DB.prepare("UPDATE members SET monthly_generation_count=?, usage_month=? WHERE id=?").bind(used + 1, currentMonth, member.id).run();
+  if (!isAdmin) await env.DB.prepare("UPDATE members SET monthly_generation_count=?, usage_month=? WHERE id=?").bind(used + 1, currentMonth, member.id).run();
   return json({ id });
 };
