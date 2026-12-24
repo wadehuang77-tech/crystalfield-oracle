@@ -29,5 +29,5 @@ export default function AiMeditationCreatePage() {
         <div className="checkin-action">{error && <p role="alert">{error}</p>}<button className="generate-button" disabled={busy}>{busy ? '正在整理你的引導…' : '開始我的冥想'}<span>→</span></button><small>不用先想好完美的句子，從現在開始就好。</small></div>
       </div>
     </section>
-  </form>{showUpgrade&&<div className="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgrade-title"><div className="auth-modal"><button className="auth-modal-close" onClick={()=>setShowUpgrade(false)} aria-label="關閉">×</button><p className="sanctuary-kicker">會員方案</p><h2 id="upgrade-title">本月客製額度已用完</h2><p>升級會員後即可繼續製作專屬的引導詞與療癒音頻。</p><a className="sanctuary-cta" href="/membership">查看會員方案 →</a></div></div>}</main>;
+  </form>{showUpgrade&&<div className="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgrade-title"><div className="auth-modal"><button className="auth-modal-close" onClick={()=>setShowUpgrade(false)} aria-label="關閉">×</button><p className="sanctuary-kicker">會員方案</p><h2 id="upgrade-title">本月客製額度已用完</h2><p>升級會員後即可繼續製作專屬的引導詞與療癒音頻。</p><a className="sanctuary-cta" href="/ai-meditation/membership">查看會員方案 →</a></div></div>}</main>;
 }
