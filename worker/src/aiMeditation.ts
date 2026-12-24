@@ -7,11 +7,10 @@ const adminEmail = 'wadehuang77@gmail.com';
 const toJson = (v: unknown) => { try { return JSON.parse(String(v || '[]')); } catch { return []; } };
 
 async function usage(env: Env, userId: string, email: string) {
-  const profile = await env.DB.prepare(`SELECT COALESCE(m.membership_tier,'free') AS tier FROM profiles p LEFT JOIN profile_member_metadata m ON m.user_id=p.id WHERE p.id=?`).bind(userId).first<{tier:string}>();
   const month = new Date().toISOString().slice(0, 7);
   const row = await env.DB.prepare('SELECT usage_month,generation_count FROM ai_meditation_usage WHERE user_id=?').bind(userId).first<{usage_month:string;generation_count:number}>();
   const used = row?.usage_month === month ? Number(row.generation_count || 0) : 0;
-  return { month, used, limit: limits[profile?.tier || 'free'] || 1, admin: email.toLowerCase() === adminEmail };
+  return { month, used, limit: limits.free, admin: email.toLowerCase() === adminEmail };
 }
 
 export async function aiMeditation(req: Request, env: Env, id?: string, action?: string): Promise<Response> {
