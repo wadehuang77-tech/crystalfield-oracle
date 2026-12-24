@@ -1,0 +1,2 @@
+ALTER TABLE members ADD COLUMN password_hash TEXT;
+ALTER TABLE members ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0;

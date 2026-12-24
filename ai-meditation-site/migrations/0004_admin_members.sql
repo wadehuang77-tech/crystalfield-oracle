@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS admin_members (
+  email TEXT PRIMARY KEY,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
