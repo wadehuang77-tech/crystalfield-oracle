@@ -1,4 +1,4 @@
-import { TAROT_SUBSCRIPTION, TAROT_SUBSCRIPTION_PLANS, isTarotSubscriptionPlan } from './tarotCatalog';
+import { TAROT_SUBSCRIPTION, TAROT_SUBSCRIPTION_PLANS, MEDITATION_SUBSCRIPTION_PLANS, isMembershipSubscriptionPlan } from './tarotCatalog';
 
 export type SpreadBundleCategory = 'three_card' | 'ten_card' | 'pastlife';
 
@@ -27,6 +27,10 @@ export const SPREAD_CATALOG: Record<string, SpreadCatalogItem> = {
     amount: TAROT_SUBSCRIPTION.amount,
   },
   ...Object.fromEntries(Object.values(TAROT_SUBSCRIPTION_PLANS).map((plan) => [
+    plan.id,
+    { id: plan.id, name: plan.name, amount: plan.amount },
+  ])),
+  ...Object.fromEntries(Object.values(MEDITATION_SUBSCRIPTION_PLANS).map((plan) => [
     plan.id,
     { id: plan.id, name: plan.name, amount: plan.amount },
   ])),
@@ -205,7 +209,7 @@ export function paymentBillingConfigForProduct(
   amount: number,
   periodReturnURL: string,
 ): PaymentBillingConfig {
-  if (!isTarotSubscriptionPlan(productId)) return { billingType: 'one_time' };
+  if (!isMembershipSubscriptionPlan(productId)) return { billingType: 'one_time' };
   return {
     billingType: 'recurring',
     choosePayment: 'Credit',

@@ -15,7 +15,7 @@ import {
   markMembershipFirstPaymentPaid,
   rejectDuplicateActiveMembership,
 } from './subscriptions';
-import { isTarotSubscriptionPlan } from './tarotCatalog';
+import { isMembershipSubscriptionPlan as isTarotSubscriptionPlan } from './tarotCatalog';
 import { validateVedicCheckoutContext } from './vedicAstrology';
 import { grantZiweiOrder, ziweiPeriodError } from './ziweiPaid';
 import { generateReportsForOrder } from './ziweiReports';

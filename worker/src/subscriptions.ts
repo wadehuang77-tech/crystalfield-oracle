@@ -11,7 +11,7 @@ import {
   unauthorized,
 } from './utils';
 import { reconcileSubscriptionCommission } from './affiliate';
-import { isTarotSubscriptionPlan, TAROT_SUBSCRIPTION, TAROT_SUBSCRIPTION_PLAN_IDS, tarotSubscriptionPlan } from './tarotCatalog';
+import { isMembershipSubscriptionPlan as isTarotSubscriptionPlan, meditationSubscriptionPlan, MEDITATION_SUBSCRIPTION_PLANS, TAROT_SUBSCRIPTION, TAROT_SUBSCRIPTION_PLAN_IDS, tarotSubscriptionPlan } from './tarotCatalog';
 
 export const TAROT_SUBSCRIPTION_ITEM_ID = TAROT_SUBSCRIPTION.id;
 export const MEMBERSHIP_PERIOD_TYPE = 'M';
@@ -140,7 +140,7 @@ export function validateTarotRecurringParameters(
   phase: 'first' | 'recurring',
   planId: string = TAROT_SUBSCRIPTION_ITEM_ID,
 ): string | null {
-  const plan = tarotSubscriptionPlan(planId);
+  const plan = tarotSubscriptionPlan(planId) ?? meditationSubscriptionPlan(planId);
   if (!plan) return 'Unknown tarot subscription';
   const amount = toInt(phase === 'first' ? params.TradeAmt : params.Amount);
   if (amount !== plan.amount) return 'Amount mismatch';
@@ -249,7 +249,8 @@ function buildSummary(row: SubscriptionRow | null) {
 }
 
 export async function getLatestMembershipRow(env: Env, userId: string): Promise<SubscriptionRow | null> {
-  const placeholders = TAROT_SUBSCRIPTION_PLAN_IDS.map(() => '?').join(', ');
+  const membershipPlanIds = [...TAROT_SUBSCRIPTION_PLAN_IDS, ...Object.keys(MEDITATION_SUBSCRIPTION_PLANS)];
+  const placeholders = membershipPlanIds.map(() => '?').join(', ');
   return env.DB.prepare(
     `SELECT s.*,
             (SELECT c.status
@@ -270,7 +271,15 @@ export async function getLatestMembershipRow(env: Env, userId: string): Promise<
           WHEN 'tarot_three_monthly_600' THEN 1 ELSE 0 END DESC,
         s.created_at DESC
       LIMIT 1`
-  ).bind(userId, ...TAROT_SUBSCRIPTION_PLAN_IDS).first<SubscriptionRow>();
+  ).bind(userId, ...membershipPlanIds).first<SubscriptionRow>();
+}
+
+async function syncMeditationTier(env: Env, row: SubscriptionRow): Promise<void> {
+  const plan = meditationSubscriptionPlan(row.plan_code ?? row.item_id);
+  if (!plan) return;
+  await env.DB.prepare(
+    `UPDATE profile_member_metadata SET membership_tier = ?, updated_at = datetime('now') WHERE user_id = ?`
+  ).bind(plan.tier, row.user_id).run();
 }
 
 export async function getMembershipSummary(env: Env, userId: string) {
@@ -452,6 +461,7 @@ export async function markMembershipFirstPaymentPaid(env: Env, order: {
     update,
     event,
   ]);
+  await syncMeditationTier(env, row);
 }
 
 export async function markMembershipFirstPaymentFailed(env: Env, order: {
@@ -582,7 +592,10 @@ export async function handleMembershipRecurringCallback(env: Env, params: Record
     update,
     event,
   ]);
-  if (rtnCode === '1') await reconcileSubscriptionCommission(env, row.merchant_trade_no, row.amount, params.TradeNo ?? idempotencyKey).catch(() => {});
+  if (rtnCode === '1') {
+    await syncMeditationTier(env, row);
+    await reconcileSubscriptionCommission(env, row.merchant_trade_no, row.amount, params.TradeNo ?? idempotencyKey).catch(() => {});
+  }
 }
 
 export async function tarotPeriodReturn(req: Request, env: Env): Promise<Response> {

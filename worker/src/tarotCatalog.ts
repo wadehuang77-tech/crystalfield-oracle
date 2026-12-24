@@ -31,6 +31,21 @@ export const TAROT_SUBSCRIPTION_PLANS = {
 export type TarotSubscriptionPlanId = keyof typeof TAROT_SUBSCRIPTION_PLANS | typeof TAROT_SUBSCRIPTION.id;
 export const TAROT_SUBSCRIPTION_PLAN_IDS = [TAROT_SUBSCRIPTION.id, ...Object.keys(TAROT_SUBSCRIPTION_PLANS)] as const;
 
+// 冥想會員沿用主站 subscriptions／綠界定期定額資料流。
+export const MEDITATION_SUBSCRIPTION_PLANS = {
+  meditation_general_299: { id: 'meditation_general_299', name: '心境訂製所｜一般會員', amount: 299, tier: 'general' },
+  meditation_premium_599: { id: 'meditation_premium_599', name: '心境訂製所｜高級會員', amount: 599, tier: 'premium' },
+  meditation_vip_799: { id: 'meditation_vip_799', name: '心境訂製所｜VIP 會員', amount: 799, tier: 'vip' },
+} as const;
+
+export function meditationSubscriptionPlan(id: string) {
+  return MEDITATION_SUBSCRIPTION_PLANS[id as keyof typeof MEDITATION_SUBSCRIPTION_PLANS];
+}
+
+export function isMembershipSubscriptionPlan(id: string): boolean {
+  return isTarotSubscriptionPlan(id) || !!meditationSubscriptionPlan(id);
+}
+
 export function tarotSubscriptionPlan(id: string) {
   if (id === TAROT_SUBSCRIPTION.id) return { ...TAROT_SUBSCRIPTION, tier: 3 as const };
   return TAROT_SUBSCRIPTION_PLANS[id as keyof typeof TAROT_SUBSCRIPTION_PLANS];

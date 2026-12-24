@@ -24,7 +24,7 @@ import {
   tarotPeriodReturn,
   validateTarotRecurringParameters,
 } from './subscriptions';
-import { isTarotSubscriptionPlan } from './tarotCatalog';
+import { isMembershipSubscriptionPlan as isTarotSubscriptionPlan } from './tarotCatalog';
 import { grantZiweiOrder, ziweiCheckoutPreview, ziweiSnapshot } from './ziweiPaid';
 import { createZiweiReport, generateReportsForOrder, ziweiReports } from './ziweiReports';
 import {
