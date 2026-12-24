@@ -240,6 +240,11 @@ export default function LandingPage() {
           <div className={language === 'zh-Hant' ? 'mx-auto mt-7 hidden max-w-6xl px-6 md:block' : 'mx-auto mt-7 max-w-6xl px-6'}>
             <MayaEntryCard language={language} />
           </div>
+          {language === 'zh-Hant' && <a href="https://api.crystalfield101.com/api/meditation/sso/start" className="mx-auto mt-7 block max-w-6xl rounded-3xl border border-violet-300/30 bg-[linear-gradient(135deg,#24163d,#111827)] px-6 py-7 text-left no-underline shadow-[0_16px_50px_rgba(0,0,0,.22)] transition hover:border-violet-200/60 sm:px-10 sm:py-9" aria-label="進入心境訂製所">
+            <p className="text-xs tracking-[.25em] text-violet-200">心境訂製所</p>
+            <h2 className="mt-2 font-serif text-2xl text-[#fff8e8] sm:text-3xl">為你當下的心境，手工訂製一篇靜心之作。</h2>
+            <p className="mt-3 max-w-3xl leading-7 text-[#d8d1e4]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放</p>
+          </a>}
           {language === 'zh-Hant' && <EgyptianMeditationBanner />}
           {language === 'zh-Hant' && <ChakraHomeCard />}
           {language === 'zh-Hant' && <section className="mx-auto mt-12 max-w-6xl px-5 pb-16 sm:px-8"><div className="rounded-3xl border border-cyan-300/15 bg-slate-950/50 p-6 sm:p-8"><h2 className="text-2xl font-semibold text-cyan-50">用 AI 把想法做成內容與課程</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">先從 <a href="https://wadevibecoding.com/ai-video" className="text-fuchsia-200 underline underline-offset-4">AI 短影音創作班</a> 建立內容曝光，再到 <a href="https://wadevibecoding.com/course" className="text-cyan-200 underline underline-offset-4">AI 做課班</a> 打造可銷售的線上課，並在 <a href="https://wadevibecoding.com/blog" className="text-cyan-200 underline underline-offset-4">Vibe Coding 實戰部落格</a> 持續閱讀實作方法。</p></div></section>}
