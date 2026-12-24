@@ -8,11 +8,12 @@
 .checkin-page .duration-options button.active { background: #c084fc; border-color: #f0d7ff; color: #21132f; }
 .checkin-page .all-feelings button.selected { background: #d8b4ff; border-color: #fff; color: #251238; }
 
-.audio-prompt { text-align: center; }
-.audio-prompt h2 { margin: 8px 0 12px; color: #302046; font: 400 28px/1.25 Lora, Georgia, serif; }
+.session-page .auth-modal-backdrop { background: rgba(37, 20, 58, .38); backdrop-filter: blur(8px); }
+.audio-prompt { width: min(92vw, 500px); padding: 36px 34px 30px; border: 1px solid rgba(183, 137, 230, .55); border-radius: 28px; text-align: center; background: linear-gradient(145deg, #fffaff, #eee2fb); box-shadow: 0 24px 90px rgba(61, 31, 91, .35), 0 0 0 8px rgba(202, 163, 239, .12); }
+.audio-prompt h2 { margin: 8px 0 12px; color: #302046; font: 400 30px/1.25 Lora, Georgia, serif; }
 .audio-prompt p:not(.sanctuary-kicker) { color: #6d6079; line-height: 1.7; }
-.audio-prompt .session-primary { margin-top: 20px; }
-.audio-prompt .auth-modal-close { margin-top: 14px; color: #6d6079; }
+.audio-prompt .session-primary { width: 100%; margin-top: 22px; padding: 15px 20px; border-radius: 999px; font-size: 15px; }
+.audio-prompt .auth-modal-close { position: static; display: block; width: 100%; margin: 14px 0 0; padding: 10px; border: 0; background: transparent; color: #6d6079; font-size: 13px; cursor: pointer; }
 .session-page { min-height: 100vh; background: radial-gradient(ellipse at 82% 8%, rgba(185, 145, 255, .32), transparent 30%), radial-gradient(ellipse at 12% 70%, rgba(95, 205, 235, .2), transparent 32%), linear-gradient(145deg, #faf7ff 0%, #f0e9fb 55%, #e8f5fb 100%) !important; color: #261b35 !important; }
 .session-page .sanctuary-nav { border-bottom-color: rgba(87, 50, 115, .16); }
 .session-page .sanctuary-brand, .session-page .sanctuary-nav a, .session-page .sanctuary-nav span { color: #3b2655; }
