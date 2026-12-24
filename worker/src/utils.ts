@@ -28,6 +28,7 @@ export interface Env {
   ZIWEI_TEST_CHECKOUT_ENABLED?: string;
 
   RESEND_API_KEY?: string;
+  RESEND_API_KEY2?: string;
   MAIL_FROM_ADDRESS?: string;
   MAIL_FROM_NAME?: string;
   MAIL_REPLY_TO?: string;

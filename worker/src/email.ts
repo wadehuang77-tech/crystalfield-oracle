@@ -1,5 +1,6 @@
 interface EmailEnv {
   RESEND_API_KEY?: string;
+  RESEND_API_KEY2?: string;
   MAIL_FROM_ADDRESS?: string;
   MAIL_FROM_NAME?: string;
   MAIL_REPLY_TO?: string;
@@ -18,9 +19,9 @@ const DEFAULT_REPLY_TO     = 'wadehuang77@gmail.com';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
-export async function sendEmail(env: EmailEnv, opts: SendOptions): Promise<void> {
-  if (!env.RESEND_API_KEY) {
-    throw new Error('RESEND_API_KEY is not configured');
+export async function sendEmail(env: EmailEnv, opts: SendOptions, apiKey = env.RESEND_API_KEY2): Promise<void> {
+  if (!apiKey) {
+    throw new Error('Resend API key is not configured');
   }
 
   const fromAddress = env.MAIL_FROM_ADDRESS || DEFAULT_FROM_ADDRESS;
@@ -39,7 +40,7 @@ export async function sendEmail(env: EmailEnv, opts: SendOptions): Promise<void>
   const res = await fetch(RESEND_ENDPOINT, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+      'Authorization': `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),

@@ -96,7 +96,7 @@ export async function requestPasswordReset(req: Request, env: Env): Promise<Resp
         subject: tpl.subject,
         html: tpl.html,
         text: tpl.text,
-      });
+      }, env.RESEND_API_KEY2);
     } catch {
       await env.DB.prepare('DELETE FROM password_reset_codes WHERE id = ?')
         .bind(id).run().catch(() => {});
