@@ -114,10 +114,15 @@ export default function AuthPage() {
   const isEnglish = language === 'en';
   const copy = AUTH_COPY[language];
   const rawRedirect = searchParams.get('redirect');
-  const redirectTo = isSafeAuthRedirect(rawRedirect) ? rawRedirect : null;
+  const externalMeditationRedirect = rawRedirect === 'https://meditation.crystalfield101.com/api/auth/sso/start' ? rawRedirect : null;
+  const redirectTo = isSafeAuthRedirect(rawRedirect) ? rawRedirect : externalMeditationRedirect;
   const returnTo = redirectTo ?? (isEnglish ? '/en' : '/');
   const meditationResume = redirectTo?.replace(/\/$/, '') === '/meditation';
   const returnState = (location.state as { returnState?: unknown } | null)?.returnState;
+  const finishAuth = () => {
+    if (externalMeditationRedirect) window.location.assign(externalMeditationRedirect);
+    else navigate(returnTo, { state: returnState });
+  };
 
   const [mode, setMode] = useState<Mode>(
     authModeForPath(location.pathname, searchParams.get('mode'))
@@ -148,7 +153,8 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user && !showSuccessModal && !resetDoneModal) {
-      navigate(returnTo, { replace: true, state: returnState });
+    if (externalMeditationRedirect) window.location.assign(externalMeditationRedirect);
+    else navigate(returnTo, { replace: true, state: returnState });
     }
   }, [user, returnTo, returnState, navigate, showSuccessModal, resetDoneModal]);
 
@@ -190,7 +196,7 @@ export default function AuthPage() {
         }
         const { error } = await signIn(email, password);
         if (error) setError(localizeAuthError(error.message, language, copy.loginFailed));
-        else navigate(returnTo, { state: returnState });
+        else finishAuth();
       } else if (mode === 'signup') {
         if (!name.trim() || !phone.trim() || !age || !gender || !occupation || !healingInterest) {
           setError(copy.registrationRequired);
@@ -253,7 +259,7 @@ export default function AuthPage() {
       setError(localizeAuthError(error.message, language, copy.googleFailed));
       throw error;
     }
-    navigate(returnTo, { state: returnState });
+    finishAuth();
   };
 
   const handleRequestReset = async (e: React.FormEvent) => {
@@ -362,7 +368,7 @@ export default function AuthPage() {
     setGender('');
     setOccupation('');
     setHealingInterest('');
-    if (registrationSucceeded) navigate(returnTo, { replace: true, state: returnState });
+    if (registrationSucceeded) finishAuth();
     else switchMode('login');
   };
 
