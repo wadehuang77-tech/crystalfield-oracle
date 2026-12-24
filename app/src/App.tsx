@@ -57,6 +57,14 @@ import EgyptianMeditationSalesPage from './pages/EgyptianMeditationSalesPage';
 import AffiliatePage from './pages/AffiliatePage';
 import AdminAffiliatesPage from './pages/AdminAffiliatesPage';
 import { affiliateApi } from './lib/api';
+import AiMeditationHome from './ai-meditation/AiMeditationPage';
+import AiMeditationCreate from './ai-meditation/AiMeditationCreatePage';
+import AiMeditationLibrary from './ai-meditation/AiMeditationLibraryPage';
+import AiMeditationSession from './ai-meditation/AiMeditationSessionPage';
+import AiMeditationMembership from './ai-meditation/MembershipPage';
+import AiMeditationForgotPassword from './ai-meditation/ForgotPasswordPage';
+import AiMeditationResetPassword from './ai-meditation/ResetPasswordPage';
+import './ai-meditation/index.css';
 
 // Admin pages are not part of the public first load, so each is split into its own chunk.
 const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
@@ -130,6 +138,13 @@ const routeConfig = [
   { path: '/osho/three', element: <><OshoThreePage /><ReviewHomeSection source="tarot" referenceId="osho" title="奧修禪卡使用者評價" /></> },
   { path: '/checkout/return', element: <CheckoutReturnPage /> },
   { path: '/membership', element: <ProtectedRoute><MembershipPage /></ProtectedRoute> },
+  { path: '/ai-meditation', element: <AiMeditationHome /> },
+  { path: '/ai-meditation/create', element: <AiMeditationCreate /> },
+  { path: '/ai-meditation/library', element: <AiMeditationLibrary /> },
+  { path: '/ai-meditation/session/:id', element: <AiMeditationSession /> },
+  { path: '/ai-meditation/membership', element: <AiMeditationMembership /> },
+  { path: '/ai-meditation/forgot-password', element: <AiMeditationForgotPassword /> },
+  { path: '/ai-meditation/reset-password', element: <AiMeditationResetPassword /> },
   { path: '/admin/affiliate', element: <ProtectedRoute><AffiliatePage /></ProtectedRoute> },
   { path: '/affiliate', element: <Navigate to="/admin" replace /> },
   { path: '/numerology', element: <><NumerologyPage /><ReviewHomeSection source="numerology" /></> },
