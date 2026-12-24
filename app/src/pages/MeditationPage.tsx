@@ -546,6 +546,11 @@ export default function MeditationPage() {
               </a>
             </div>
           </div>
+          <section className="mt-8 rounded-3xl border border-violet-300/35 bg-[linear-gradient(135deg,#24163d,#111827)] p-6 shadow-[0_16px_50px_rgba(0,0,0,.22)] sm:p-8" aria-label="心境訂製所">
+            <p className="text-xs tracking-[.25em] text-violet-200">心境訂製所</p>
+            <h2 className="mt-2 font-serif text-2xl text-[#fff8e8] sm:text-3xl">為你當下的心境，手工訂製一篇靜心之作。</h2>
+            <p className="mt-3 max-w-3xl leading-7 text-[#d8d1e4]">寫下你的思緒與煩惱，60 秒化作專屬你的引導詞與療癒音頻，讓全世界只為你一人播放</p>
+          </section>
           {!isHighPriest && <section className="mt-8 rounded-3xl border border-[#d8bb78]/45 bg-[linear-gradient(135deg,#211b16,#111827)] p-6 shadow-[0_16px_50px_rgba(0,0,0,.22)] sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] sm:items-center sm:gap-8 sm:p-8">
             <img src="/egyptian-meditation-banner.jpg" alt="埃及十神冥想與身心靈導航之書" className="mb-6 w-full rounded-2xl border border-[#d8bb78]/25 object-cover sm:mb-0" />
             <div>
