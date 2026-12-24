@@ -1,0 +1,9 @@
+.checkin-page .more-settings summary,
+.checkin-page .settings-grid label,
+.checkin-page .all-feelings > span { color: #fff !important; font-weight: 600; }
+.checkin-page .more-settings summary span { color: #d9c8ff !important; font-weight: 400; }
+.checkin-page .settings-grid select,
+.checkin-page .duration-options button,
+.checkin-page .all-feelings button { color: #fff; }
+.checkin-page .duration-options button.active { background: #c084fc; border-color: #f0d7ff; color: #21132f; }
+.checkin-page .all-feelings button.selected { background: #d8b4ff; border-color: #fff; color: #251238; }

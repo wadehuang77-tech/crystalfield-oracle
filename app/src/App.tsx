@@ -65,6 +65,7 @@ import AiMeditationMembership from './ai-meditation/MembershipPage';
 import AiMeditationForgotPassword from './ai-meditation/ForgotPasswordPage';
 import AiMeditationResetPassword from './ai-meditation/ResetPasswordPage';
 import './ai-meditation/index.css';
+import './ai-meditation/readability.css';
 
 // Admin pages are not part of the public first load, so each is split into its own chunk.
 const AdminPage = lazyRoute(() => import('./pages/AdminPage'), 'AdminPage');
