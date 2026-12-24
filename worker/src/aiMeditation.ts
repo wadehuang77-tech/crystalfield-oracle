@@ -1,7 +1,7 @@
 import { corsHeaders, json, readSession, type Env } from './utils';
 
 interface MeditationBody { feelings?: unknown; note?: unknown; goal?: unknown; durationMinutes?: unknown; voice?: unknown }
-const limits: Record<string, number> = { free: 1, general: 5, premium: 10, vip: 15 };
+const limits: Record<string, number> = { free: 1, general: 10, premium: 20, vip: 40 };
 const parseFeelings = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 10) : [];
 const adminEmail = 'wadehuang77@gmail.com';
 const toJson = (v: unknown) => { try { return JSON.parse(String(v || '[]')); } catch { return []; } };
