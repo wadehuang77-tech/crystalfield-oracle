@@ -1,4 +1,4 @@
-import { json, readSession, type Env } from './utils';
+import { corsHeaders, json, readSession, type Env } from './utils';
 
 interface MeditationBody { feelings?: unknown; note?: unknown; goal?: unknown; durationMinutes?: unknown; voice?: unknown }
 const limits: Record<string, number> = { free: 1, general: 3, premium: 5, vip: 10 };
@@ -34,11 +34,11 @@ export async function aiMeditation(req: Request, env: Env, id?: string, action?:
   if (req.method === 'POST' && id && action === 'audio') {
     if (!env.ELEVENLABS_API_KEY || !env.MEDITATION_AUDIO_BUCKET) return json(req,env,{error:'語音服務尚未設定。'},{status:503});
     const r=await env.DB.prepare('SELECT content,voice,audio_key FROM ai_meditation_sessions WHERE id=? AND user_id=?').bind(id,user.id).first<any>(); if(!r)return json(req,env,{error:'找不到冥想稿'},{status:404});
-    if(r.audio_key){const saved=await env.MEDITATION_AUDIO_BUCKET.get(r.audio_key);if(saved)return new Response(saved.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, max-age=31536000'}})}
+    if(r.audio_key){const saved=await env.MEDITATION_AUDIO_BUCKET.get(r.audio_key);if(saved){const headers=new Headers(corsHeaders(req,env));headers.set('Content-Type','audio/mpeg');headers.set('Cache-Control','private, max-age=31536000');return new Response(saved.body,{headers})}}
     const voiceId=r.voice==='male'?env.ELEVENLABS_MALE_VOICE_ID:env.ELEVENLABS_FEMALE_VOICE_ID;if(!voiceId)return json(req,env,{error:'尚未設定對應的語音。'},{status:503});
     const modelId=env.ELEVENLABS_MODEL_ID?.trim() || 'eleven_v4';
     const audio=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({text:r.content,model_id:modelId})});if(!audio.ok||!audio.body){let detail='未知錯誤';try{const body=await audio.json<any>();detail=body?.detail?.message||body?.detail?.status||body?.detail||detail;}catch{}return json(req,env,{error:`語音服務錯誤（${audio.status}）：${String(detail).slice(0,180)}`},{status:502});}
-    const key=`ai-meditation/${id}.mp3`;await env.MEDITATION_AUDIO_BUCKET.put(key,audio.body,{httpMetadata:{contentType:'audio/mpeg'}});await env.DB.prepare('UPDATE ai_meditation_sessions SET audio_key=?,audio_r2_key=?,updated_at=datetime(\'now\') WHERE id=?').bind(key,key,id).run();const saved=await env.MEDITATION_AUDIO_BUCKET.get(key);return saved?new Response(saved.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, max-age=31536000'}}):json(req,env,{error:'語音儲存失敗'},{status:502});
+    const key=`ai-meditation/${id}.mp3`;await env.MEDITATION_AUDIO_BUCKET.put(key,audio.body,{httpMetadata:{contentType:'audio/mpeg'}});await env.DB.prepare('UPDATE ai_meditation_sessions SET audio_key=?,audio_r2_key=?,updated_at=datetime(\'now\') WHERE id=?').bind(key,key,id).run();const saved=await env.MEDITATION_AUDIO_BUCKET.get(key);if(!saved)return json(req,env,{error:'語音儲存失敗'},{status:502});const headers=new Headers(corsHeaders(req,env));headers.set('Content-Type','audio/mpeg');headers.set('Cache-Control','private, max-age=31536000');return new Response(saved.body,{headers});
   }
   if (req.method !== 'POST' || id) return json(req,env,{error:'Method not allowed'},{status:405});
   const body=await req.json<MeditationBody>(); const feelings=parseFeelings(body.feelings); if(!feelings.length)return json(req,env,{error:'請至少選擇一種感受'},{status:400});
