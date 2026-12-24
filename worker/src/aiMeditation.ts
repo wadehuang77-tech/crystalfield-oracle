@@ -36,7 +36,7 @@ export async function aiMeditation(req: Request, env: Env, id?: string, action?:
     const r=await env.DB.prepare('SELECT content,voice,audio_key FROM ai_meditation_sessions WHERE id=? AND user_id=?').bind(id,user.id).first<any>(); if(!r)return json(req,env,{error:'找不到冥想稿'},{status:404});
     if(r.audio_key){const saved=await env.MEDITATION_AUDIO_BUCKET.get(r.audio_key);if(saved)return new Response(saved.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, max-age=31536000'}})}
     const voiceId=r.voice==='male'?env.ELEVENLABS_MALE_VOICE_ID:env.ELEVENLABS_FEMALE_VOICE_ID;if(!voiceId)return json(req,env,{error:'尚未設定對應的語音。'},{status:503});
-    const configuredModel=env.ELEVENLABS_MODEL_ID?.trim(); const modelId=!configuredModel||/^eleven[_\s-]*v4$/i.test(configuredModel)?'eleven_v3':configuredModel;
+    const modelId=env.ELEVENLABS_MODEL_ID?.trim() || 'eleven_v4';
     const audio=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,{method:'POST',headers:{'xi-api-key':env.ELEVENLABS_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({text:r.content,model_id:modelId})});if(!audio.ok||!audio.body)return json(req,env,{error:'語音生成失敗，請稍後重試。'},{status:502});
     const key=`ai-meditation/${id}.mp3`;await env.MEDITATION_AUDIO_BUCKET.put(key,audio.body,{httpMetadata:{contentType:'audio/mpeg'}});await env.DB.prepare('UPDATE ai_meditation_sessions SET audio_key=?,audio_r2_key=?,updated_at=datetime(\'now\') WHERE id=?').bind(key,key,id).run();const saved=await env.MEDITATION_AUDIO_BUCKET.get(key);return saved?new Response(saved.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'private, max-age=31536000'}}):json(req,env,{error:'語音儲存失敗'},{status:502});
   }
