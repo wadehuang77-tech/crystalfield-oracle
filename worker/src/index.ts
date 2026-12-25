@@ -116,7 +116,7 @@ import {
 
 import { routeMayaApi } from './maya';
 import { routeMayaSandbox } from './mayaSandbox';
-import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, meditationEbook, adminMeditationTracks } from './meditation';
+import { meditationTracks, meditationEntitlement, meditationAudio, meditationPlayback, meditationEbook, adminMeditationTracks, adminMeditationMembers } from './meditation';
 import { createChakraBooking, listChakraBookings } from './chakraBookings';
 import { adminCodexCourseConfig, codexCourseConfig } from './codexCourse';
 import { adminCreateBlogPost, adminDeleteBlogPost, adminListBlogPosts, adminUpdateBlogPost, getBlogPost, listBlogPosts } from './blog';
@@ -172,6 +172,7 @@ export default {
       if (path === '/api/meditation/playback' && req.method === 'POST') return await meditationPlayback(req, env);
       if (path.startsWith('/api/meditation/audio/') && req.method === 'GET') return await meditationAudio(req, env, decodeURIComponent(path.slice('/api/meditation/audio/'.length)));
       if (path === '/api/admin/meditation/tracks' && ['GET','PATCH','POST','DELETE'].includes(req.method)) return await adminMeditationTracks(req, env);
+      if (path === '/api/admin/meditation/members' && ['GET','PATCH'].includes(req.method)) return await adminMeditationMembers(req, env);
       if (path.startsWith('/api/vedic-astrology/annual/')) return await routeVedicAnnual(req, env);
       if (path.startsWith('/api/maya/payments/')) return await routeMayaPayment(req, env, true);
       if (path === '/api/maya/checkout' || path.startsWith('/api/maya/checkout/')) {

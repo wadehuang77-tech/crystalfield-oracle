@@ -121,3 +121,15 @@ export async function adminMeditationTracks(req: Request, env: Env) {
   const rows = await env.DB.prepare('SELECT t.*, COUNT(h.id) AS play_count FROM meditation_audio_tracks t LEFT JOIN meditation_playback_history h ON h.track_id=t.id GROUP BY t.id ORDER BY t.sort_order').all();
   return json(req, env, { tracks: rows.results ?? [] });
 }
+
+export async function adminMeditationMembers(req: Request, env: Env) {
+  const user = await readSession(req, env); if (!user || !(await requireAdmin(req, env, user))) return new Response('Forbidden', { status: 403 });
+  if (req.method === 'PATCH') {
+    const body = await req.json<{ userId?: string; tier?: string }>();
+    if (!body.userId || !['free', 'general', 'premium', 'vip'].includes(body.tier || '')) return new Response('Invalid member tier', { status: 400 });
+    await env.DB.prepare("UPDATE profile_member_metadata SET membership_tier=?,updated_at=datetime('now') WHERE user_id=?").bind(body.tier, body.userId).run();
+    return json(req, env, { ok: true });
+  }
+  const rows = await env.DB.prepare(`SELECT p.id AS user_id,p.email,COALESCE(m.membership_tier,'free') AS tier,COALESCE(u.generation_count,0) AS generation_count,u.usage_month FROM profiles p LEFT JOIN profile_member_metadata m ON m.user_id=p.id LEFT JOIN ai_meditation_usage u ON u.user_id=p.id ORDER BY p.created_at DESC LIMIT 500`).all();
+  return json(req, env, { members: rows.results ?? [] });
+}
