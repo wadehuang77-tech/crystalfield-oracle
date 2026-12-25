@@ -25,6 +25,7 @@ import { trackReadingStart, type OracleSpreadId } from '../lib/ga4';
 import { BundleCreditStatus, OraclePricingPlans } from '../components/OraclePricingPlans';
 import { getLanguageFromPath, localizeCardLabel, t, translations } from '../lib/i18n';
 import { ReviewHomeSection } from '../components/ReviewHomeSection';
+import { getRelatedServiceRecommendation } from '../lib/relatedServiceRecommendation';
 
 interface TarotCard {
   id: string;
@@ -1333,13 +1334,24 @@ function TarotPage() {
                 </div>
               )}
 
-              <EgyptianMeditationRecommendation language={language} />
+              {(() => {
+                const recommendation = getRelatedServiceRecommendation({
+                  deckId: 'tarot',
+                  spreadId: SPREAD_IDS[spreadType],
+                  question: searchParams.get('question') || '',
+                  resultText: drawnCards.map(d => `${d.card.nameChinese} ${d.card.uprightMeaning} ${d.card.reversedMeaning}`).join(' '),
+                  cards: drawnCards.map(d => ({ name: d.card.name, nameChinese: d.card.nameChinese, preview: { keywords: d.card.keywords } })),
+                });
+                return <section className="mx-auto mt-6 max-w-4xl rounded-2xl border border-violet-300/25 bg-slate-900/70 p-5 shadow-lg backdrop-blur-md sm:p-6" aria-label="相關服務推薦">
+                  <p className="text-xs tracking-[0.16em] text-violet-200/85">給你的下一步</p>
+                  <h2 className="mt-2 text-xl font-serif text-white sm:text-2xl">{recommendation.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-purple-100/80">{recommendation.description}</p>
+                  <p className="mt-2 text-xs text-amber-200/80">{recommendation.reason}</p>
+                  <Link to={recommendation.href} className="mt-4 inline-flex rounded-xl bg-gradient-to-r from-violet-500 to-amber-400 px-4 py-3 text-sm font-semibold text-white transition hover:brightness-110">{recommendation.cta}</Link>
+                </section>;
+              })()}
 
-              {!isMultiCardSpread && isUnlocked && <ResonanceCTA language={language} />}
-
-              {isMultiCardSpread && allCardsRevealed && (
-                <TarotResonanceCTA language={language} />
-              )}
+              <TarotServiceRecommendation language={language} cards={drawnCards} spreadId={SPREAD_IDS[spreadType]} question={searchParams.get('question') ?? ''} />
 
               <ShareReadingSection
                 language={language}
@@ -1390,6 +1402,23 @@ function TarotPage() {
       <CrystalReminderBar isVisible={showReminder} onClose={handleReminderClose} />
     </div>
   );
+}
+
+function TarotServiceRecommendation({ language, cards, spreadId, question }: { language: 'zh-Hant' | 'en'; cards: DrawnCard[]; spreadId: string; question: string }) {
+  const recommendation = getRelatedServiceRecommendation({
+    spreadId,
+    question,
+    cards: cards.map(card => ({ name: card.card.name, nameChinese: card.card.nameChinese, preview: { keywords: card.preview.preview?.keywords ?? [] } })),
+    resultText: cards.map(card => `${card.card.uprightMeaning} ${card.card.reversedMeaning}`).join(' '),
+  });
+  const isEnglish = language === 'en';
+  return <section className="mt-6 rounded-2xl border border-violet-300/25 bg-gradient-to-br from-violet-950/70 to-slate-950/80 p-5 shadow-lg sm:p-6" aria-label={isEnglish ? 'Your next step' : '給你的下一步'}>
+    <span className="inline-flex rounded-full bg-amber-300/15 px-3 py-1 text-xs tracking-wider text-amber-200">{isEnglish ? 'RECOMMENDED NEXT STEP' : '給你的下一步'}</span>
+    <h2 className="mt-3 text-xl font-serif text-white sm:text-2xl">{isEnglish ? recommendation.title : recommendation.title}</h2>
+    <p className="mt-2 text-sm leading-relaxed text-violet-100/85">{isEnglish ? 'A practical next step based on the themes in this reading.' : recommendation.description}</p>
+    <p className="mt-3 text-xs text-amber-100/75">{isEnglish ? 'Why this may help: ' : '推薦原因：'}{recommendation.reason}</p>
+    <Link to={recommendation.href} className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-gradient-to-r from-violet-500 to-amber-400 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110">{isEnglish ? 'Explore this next step →' : recommendation.cta}</Link>
+  </section>;
 }
 
 function EgyptianMeditationRecommendation({ language }: { language: 'zh-Hant' | 'en' }) {
