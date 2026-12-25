@@ -604,14 +604,14 @@ export async function startOracleFreeReading(req: Request, env: Env): Promise<Re
   const decision = decideTarotQuota(completed, !!usage.session);
   if (decision === 'login_required') {
     return json(req, env, {
-      error: '登入即可免費解鎖第 2 次占卜', code: 'TAROT_LOGIN_REQUIRED',
-      completed_free_readings: 1, remaining_free_readings: 1,
+      error: '登入即可繼續使用免費占卜', code: 'TAROT_LOGIN_REQUIRED',
+      completed_free_readings: completed, remaining_free_readings: Math.max(0, TAROT_FREE_READING_LIMIT - completed),
     }, { status: 401 });
   }
   if (decision === 'payment_required') {
     return json(req, env, {
-      error: '兩次免費占卜已使用完畢', code: 'FREE_GLOBAL_LIMIT_REACHED',
-      completed_free_readings: Math.min(2, completed), remaining_free_readings: 0,
+      error: '本月免費占卜次數已使用完畢', code: 'FREE_GLOBAL_LIMIT_REACHED',
+      completed_free_readings: Math.min(TAROT_FREE_READING_LIMIT, completed), remaining_free_readings: 0,
     }, { status: 409 });
   }
   // A deterministic reservation id makes concurrent tabs contend for the same

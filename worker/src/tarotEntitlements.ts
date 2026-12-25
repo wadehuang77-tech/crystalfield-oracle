@@ -2,7 +2,7 @@ import { getMembershipSummary } from './subscriptions';
 import { isTarotSubscriptionPlan, tarotSubscriptionPlan, tarotTierForSpread } from './tarotCatalog';
 import { clientIp, Env, forbidden, json, readSession, requireAdmin, unauthorized } from './utils';
 
-export const TAROT_FREE_READING_LIMIT = 7;
+export const TAROT_FREE_READING_LIMIT = 10;
 
 export type TarotEntitlementStatus =
   | 'login_required'

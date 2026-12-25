@@ -1,4 +1,4 @@
-export const TAROT_FREE_READING_LIMIT = 2;
+export const TAROT_FREE_READING_LIMIT = 10;
 
 export type TarotQuotaDecision = 'allow_free' | 'login_required' | 'payment_required';
 
