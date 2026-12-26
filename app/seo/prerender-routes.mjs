@@ -23,6 +23,7 @@ const publicLandingSlugs = [
   'human-design',
   'vedic-astrology',
   'meditation',
+  'ai-meditation',
 ];
 
 const numerologyArticleSlugs = readArticleSlugs('numerology/articles.json');
@@ -49,6 +50,7 @@ export const prerenderRoutes = [
     lastmod: humanDesignArticleContent[slug].updated,
   })),
   { path: 'meditation/high-priest', language: 'zh-Hant' },
+  { path: 'ai-meditation/create', language: 'zh-Hant' },
   { path: 'chakra-test', language: 'zh-Hant' },
   ...vedicArticleSlugs.map((slug) => ({
     path: `vedic-astrology/${slug}`,

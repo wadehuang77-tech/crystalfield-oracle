@@ -79,6 +79,8 @@ const pages = [
   ['human-design', humanDesignHome.title, humanDesignHome.description, humanDesignHome.h1, humanDesignHome.description],
   ['vedic-astrology', vedicLandingContent.zhHant.title, vedicLandingContent.zhHant.description, vedicLandingContent.zhHant.h1, vedicLandingContent.zhHant.intro],
   ['meditation', '埃及十神冥想｜哈索爾女神冥想免費試聽｜晶域心語', '跟著哈索爾女神走進古埃及神殿，在引導冥想中感受愛與喜悅，把溫柔留給自己。免費完整試聽哈索爾女神篇，並探索晶域心語的埃及十神冥想系列。', '埃及十神冥想', '以古埃及神話為靈感，透過呼吸、聲音與神殿意象，留一段時間回到自己。先從哈索爾女神冥想開始，練習把給別人的溫柔，也留給自己。'],
+  ['ai-meditation', '心境訂製所｜專屬冥想文字與療癒語音｜晶域心語', '寫下你此刻的心情，生成專屬冥想文字與療癒語音，讓忙亂的思緒有一個可以停留的地方。', '心境訂製所｜為你當下的心境，手工訂製一篇靜心之作', '心境訂製所把你的情緒、煩惱與當下需要，整理成專屬冥想文字與療癒語音，陪你慢慢回到自己的節奏。'],
+  ['ai-meditation/create', '開始心境訂製｜寫下心情生成專屬冥想｜晶域心語', '寫下此刻的心情，選擇冥想方向與時間，生成專屬冥想文字與療癒語音。', '開始寫下此刻心境', '從日常重置、自我重塑或願景顯化開始，讓心境訂製所為你整理一段適合此刻的冥想。'],
   ['meditation/high-priest', '埃及金字塔冥想｜古埃及神廟引導冥想・免費試聽｜晶域心語', '跟著韋德老師的引導，走進古埃及金字塔與神廟的意象，透過呼吸、聲音與想像，留一段時間靜心與自我覺察。提供 2 段免費試聽與 6 段付費冥想。', '埃及金字塔及古埃及神廟冥想', '走進古埃及神聖空間，進行一場跨越時空的靈魂深層淨化。'],
   ['chakra-test', chakraSeo.title, chakraSeo.description, chakraSeo.h1, chakraSeo.intro],
   ['blog', '晶域心語部落格｜自我探索、冥想與內容實作', '閱讀晶域心語關於自我探索、冥想、命理工具與內容實作的文章，從理解當下開始，整理出更清楚的下一步。', '晶域心語部落格', '整理自我探索、冥想、命理工具與內容實作，陪你把問題整理成更清楚的下一步。'],
@@ -344,6 +346,7 @@ const englishPages = [
   ['human-design', 'Free Human Design Chart | Crystal Field', humanDesignEnglishDescription, 'Free Human Design Chart', 'Use your Human Design chart as a framework for self-reflection, not a fixed prediction.'],
   ['vedic-astrology', vedicLandingContent.en.title, vedicLandingContent.en.description, vedicLandingContent.en.h1, vedicLandingContent.en.intro],
   ['meditation', 'Egyptian Gods Guided Meditation | Free Preview | Crystalfield101', 'Explore guided meditations inspired by ancient Egyptian deities. Discover symbolic themes of balance, renewal and self-reflection. Listen to free previews.', 'Egyptian Gods Guided Meditation | Explore Ancient Inner Wisdom', 'Explore guided meditations inspired by ancient Egyptian deities through sound, breath and self-reflection.'],
+  ['ai-meditation', 'Mood Atelier | Personalized Meditation Text and Healing Audio | Crystal Field', 'Write down how you feel and create personalized meditation text and healing audio for a quieter moment.', 'Mood Atelier | A meditation crafted for how you feel right now', 'Mood Atelier turns your thoughts and emotions into personalized meditation text and healing audio, helping you return to your own rhythm.'],
 ];
 
 const englishPagesBySlug = new Map(englishPages.map((page) => [page[0], page]));
